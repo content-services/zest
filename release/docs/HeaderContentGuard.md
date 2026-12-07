@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **Description** | Pointer to **NullableString** | An optional description. | [optional] 
 **HeaderName** | **string** | The header name the guard will check on. | 
 **HeaderValue** | **string** | The value that will authorize the request. | 
-**JqFilter** | Pointer to **NullableString** | A JQ syntax compatible filter. If jq_filter is not set, then the value willonly be Base64 decoded and checked as an explicit string match. | [optional] 
+**JqFilter** | Pointer to **NullableString** | A simple dotted path (e.g. .a.b.c) used to extract the value from the Base64 decoded JSON header. If jq_filter is not set, the header value is only Base64 decoded and checked as an explicit string match. | [optional] 
 
 ## Methods
 

@@ -13,16 +13,16 @@ info:
   x-logo:
     url: https://pulpproject.org/assets/pulp_logo_icon.svg
   x-pulp-app-versions:
-    core: 3.123.1
+    core: 3.124.0
     container: 2.29.0
     hugging_face: 0.3.2
     npm: 0.11.0
     python: 3.38.0
+    certguard: 3.124.0
+    file: 3.124.0
     service: 0.1.0
     rpm: 3.39.2
     maven: 0.38.0
-    certguard: 3.123.1
-    file: 3.123.1
   x-pulp-domain-enabled: true
 servers:
 - url: http://localhost:8080/
@@ -2347,15 +2347,15 @@ paths:
           - container.manifest* `container.tag` - container.tag* `container.signature`
           - container.signature* `hugging_face.hugging-face` - hugging_face.hugging-face*
           `npm.package` - npm.package* `python.python` - python.python* `python.provenance`
-          - python.provenance* `python.python_yank` - python.python_yank* `rpm.advisory`
-          - rpm.advisory* `rpm.packagegroup` - rpm.packagegroup* `rpm.packagecategory`
-          - rpm.packagecategory* `rpm.packageenvironment` - rpm.packageenvironment*
-          `rpm.packagelangpacks` - rpm.packagelangpacks* `rpm.repo_metadata_file`
+          - python.provenance* `python.python_yank` - python.python_yank* `file.file`
+          - file.file* `rpm.advisory` - rpm.advisory* `rpm.packagegroup` - rpm.packagegroup*
+          `rpm.packagecategory` - rpm.packagecategory* `rpm.packageenvironment` -
+          rpm.packageenvironment* `rpm.packagelangpacks` - rpm.packagelangpacks* `rpm.repo_metadata_file`
           - rpm.repo_metadata_file* `rpm.distribution_tree` - rpm.distribution_tree*
           `rpm.package` - rpm.package* `rpm.modulemd` - rpm.modulemd* `rpm.modulemd_defaults`
           - rpm.modulemd_defaults* `rpm.modulemd_obsolete` - rpm.modulemd_obsolete*
           `maven.artifact` - maven.artifact* `maven.metadata` - maven.metadata* `maven.package`
-          - maven.package* `maven.index-page` - maven.index-page* `file.file` - file.file
+          - maven.package* `maven.index-page` - maven.index-page
         explode: true
         in: query
         name: pulp_type
@@ -2404,15 +2404,15 @@ paths:
           `container.signature` - container.signature* `hugging_face.hugging-face`
           - hugging_face.hugging-face* `npm.package` - npm.package* `python.python`
           - python.python* `python.provenance` - python.provenance* `python.python_yank`
-          - python.python_yank* `rpm.advisory` - rpm.advisory* `rpm.packagegroup`
-          - rpm.packagegroup* `rpm.packagecategory` - rpm.packagecategory* `rpm.packageenvironment`
-          - rpm.packageenvironment* `rpm.packagelangpacks` - rpm.packagelangpacks*
-          `rpm.repo_metadata_file` - rpm.repo_metadata_file* `rpm.distribution_tree`
-          - rpm.distribution_tree* `rpm.package` - rpm.package* `rpm.modulemd` - rpm.modulemd*
-          `rpm.modulemd_defaults` - rpm.modulemd_defaults* `rpm.modulemd_obsolete`
-          - rpm.modulemd_obsolete* `maven.artifact` - maven.artifact* `maven.metadata`
-          - maven.metadata* `maven.package` - maven.package* `maven.index-page` -
-          maven.index-page* `file.file` - file.file
+          - python.python_yank* `file.file` - file.file* `rpm.advisory` - rpm.advisory*
+          `rpm.packagegroup` - rpm.packagegroup* `rpm.packagecategory` - rpm.packagecategory*
+          `rpm.packageenvironment` - rpm.packageenvironment* `rpm.packagelangpacks`
+          - rpm.packagelangpacks* `rpm.repo_metadata_file` - rpm.repo_metadata_file*
+          `rpm.distribution_tree` - rpm.distribution_tree* `rpm.package` - rpm.package*
+          `rpm.modulemd` - rpm.modulemd* `rpm.modulemd_defaults` - rpm.modulemd_defaults*
+          `rpm.modulemd_obsolete` - rpm.modulemd_obsolete* `maven.artifact` - maven.artifact*
+          `maven.metadata` - maven.metadata* `maven.package` - maven.package* `maven.index-page`
+          - maven.index-page
         explode: false
         in: query
         name: pulp_type__in
@@ -17169,9 +17169,9 @@ paths:
         style: form
       - description: Pulp type* `core.rbac` - core.rbac* `core.content_redirect` -
           core.content_redirect* `core.header` - core.header* `core.envvar_header`
-          - core.envvar_header* `core.composite` - core.composite* `service.andgate`
-          - service.andgate* `certguard.rhsm` - certguard.rhsm* `certguard.x509` -
-          certguard.x509
+          - core.envvar_header* `core.composite` - core.composite* `certguard.rhsm`
+          - certguard.rhsm* `certguard.x509` - certguard.x509* `service.andgate` -
+          service.andgate* `service.kessel` - service.kessel
         explode: true
         in: query
         name: pulp_type
@@ -17186,13 +17186,14 @@ paths:
           - core.header
           - core.rbac
           - service.andgate
+          - service.kessel
           type: string
         style: form
       - description: Multiple values may be separated by commas.* `core.rbac` - core.rbac*
           `core.content_redirect` - core.content_redirect* `core.header` - core.header*
           `core.envvar_header` - core.envvar_header* `core.composite` - core.composite*
-          `service.andgate` - service.andgate* `certguard.rhsm` - certguard.rhsm*
-          `certguard.x509` - certguard.x509
+          `certguard.rhsm` - certguard.rhsm* `certguard.x509` - certguard.x509* `service.andgate`
+          - service.andgate* `service.kessel` - service.kessel
         explode: false
         in: query
         name: pulp_type__in
@@ -17208,6 +17209,7 @@ paths:
             - core.header
             - core.rbac
             - service.andgate
+            - service.kessel
             type: string
           type: array
         style: form
@@ -22686,6 +22688,651 @@ paths:
       summary: Remove a role
       tags:
       - "Contentguards: Feature"
+  /api/pulp/{pulp_domain}/api/v3/contentguards/service/kessel/:
+    get:
+      description: Content guard to protect content with Kessel permission checks.
+      operationId: contentguards_service_kessel_list
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - description: Number of results to return per page.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Filter results where name matches value
+        explode: true
+        in: query
+        name: name
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter results where name contains value
+        explode: true
+        in: query
+        name: name__contains
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter results where name contains value
+        explode: true
+        in: query
+        name: name__icontains
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter results where name matches value
+        explode: true
+        in: query
+        name: name__iexact
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter results where name is in a comma-separated list of values
+        explode: false
+        in: query
+        name: name__in
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: Filter results where name matches regex value
+        explode: true
+        in: query
+        name: name__iregex
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter results where name starts with value
+        explode: true
+        in: query
+        name: name__istartswith
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter results where name matches regex value
+        explode: true
+        in: query
+        name: name__regex
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter results where name starts with value
+        explode: true
+        in: query
+        name: name__startswith
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: The initial index from which to return the results.
+        explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: Ordering* `pulp_id` - Pulp id* `-pulp_id` - Pulp id (descending)*
+          `pulp_created` - Pulp created* `-pulp_created` - Pulp created (descending)*
+          `pulp_last_updated` - Pulp last updated* `-pulp_last_updated` - Pulp last
+          updated (descending)* `pulp_type` - Pulp type* `-pulp_type` - Pulp type
+          (descending)* `name` - Name* `-name` - Name (descending)* `description`
+          - Description* `-description` - Description (descending)* `pk` - Pk* `-pk`
+          - Pk (descending)
+        explode: false
+        in: query
+        name: ordering
+        required: false
+        schema:
+          items:
+            enum:
+            - -description
+            - -name
+            - -pk
+            - -pulp_created
+            - -pulp_id
+            - -pulp_last_updated
+            - -pulp_type
+            - description
+            - name
+            - pk
+            - pulp_created
+            - pulp_id
+            - pulp_last_updated
+            - pulp_type
+            type: string
+          type: array
+        style: form
+      - description: Multiple values may be separated by commas.
+        explode: false
+        in: query
+        name: prn__in
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - explode: false
+        in: path
+        name: pulp_domain
+        required: true
+        schema:
+          type: string
+        style: simple
+        x-isDomain: true
+      - description: Multiple values may be separated by commas.
+        explode: false
+        in: query
+        name: pulp_href__in
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: Multiple values may be separated by commas.
+        explode: false
+        in: query
+        name: pulp_id__in
+        required: false
+        schema:
+          items:
+            format: uuid
+            type: string
+          type: array
+        style: form
+      - description: "Filter results by using NOT, AND and OR operations on other\
+          \ filters"
+        explode: true
+        in: query
+        name: q
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: A list of fields to include in the response.
+        explode: true
+        in: query
+        name: fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: A list of fields to exclude from the response.
+        explode: true
+        in: query
+        name: exclude_fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Paginatedservice.KesselContentGuardResponseList"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: List kessel content guards
+      tags:
+      - "Contentguards: Kessel"
+    post:
+      description: Content guard to protect content with Kessel permission checks.
+      operationId: contentguards_service_kessel_create
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: pulp_domain
+        required: true
+        schema:
+          type: string
+        style: simple
+        x-isDomain: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/service.KesselContentGuard"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/service.KesselContentGuard"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/service.KesselContentGuard"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service.KesselContentGuardResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Create a kessel content guard
+      tags:
+      - "Contentguards: Kessel"
+  '{service_kessel_content_guard_href}':
+    delete:
+      description: Content guard to protect content with Kessel permission checks.
+      operationId: contentguards_service_kessel_delete
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_kessel_content_guard_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: No response body
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Delete a kessel content guard
+      tags:
+      - "Contentguards: Kessel"
+    get:
+      description: Content guard to protect content with Kessel permission checks.
+      operationId: contentguards_service_kessel_read
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_kessel_content_guard_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: A list of fields to include in the response.
+        explode: true
+        in: query
+        name: fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: A list of fields to exclude from the response.
+        explode: true
+        in: query
+        name: exclude_fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service.KesselContentGuardResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Inspect a kessel content guard
+      tags:
+      - "Contentguards: Kessel"
+    patch:
+      description: Content guard to protect content with Kessel permission checks.
+      operationId: contentguards_service_kessel_partial_update
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_kessel_content_guard_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Patchedservice.KesselContentGuard"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/Patchedservice.KesselContentGuard"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/Patchedservice.KesselContentGuard"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service.KesselContentGuardResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Update a kessel content guard
+      tags:
+      - "Contentguards: Kessel"
+    put:
+      description: Content guard to protect content with Kessel permission checks.
+      operationId: contentguards_service_kessel_update
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_kessel_content_guard_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/service.KesselContentGuard"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/service.KesselContentGuard"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/service.KesselContentGuard"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service.KesselContentGuardResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Update a kessel content guard
+      tags:
+      - "Contentguards: Kessel"
+  '{service_kessel_content_guard_href}add_role/':
+    post:
+      description: Add a role for this object to users/groups.
+      operationId: contentguards_service_kessel_add_role
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_kessel_content_guard_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NestedRole"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/NestedRole"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/NestedRole"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NestedRoleResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Add a role
+      tags:
+      - "Contentguards: Kessel"
+  '{service_kessel_content_guard_href}list_roles/':
+    get:
+      description: List roles assigned to this object.
+      operationId: contentguards_service_kessel_list_roles
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_kessel_content_guard_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: A list of fields to include in the response.
+        explode: true
+        in: query
+        name: fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: A list of fields to exclude from the response.
+        explode: true
+        in: query
+        name: exclude_fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ObjectRolesResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: List roles
+      tags:
+      - "Contentguards: Kessel"
+  '{service_kessel_content_guard_href}my_permissions/':
+    get:
+      description: List permissions available to the current user on this object.
+      operationId: contentguards_service_kessel_my_permissions
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_kessel_content_guard_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: A list of fields to include in the response.
+        explode: true
+        in: query
+        name: fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: A list of fields to exclude from the response.
+        explode: true
+        in: query
+        name: exclude_fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyPermissionsResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: List user permissions
+      tags:
+      - "Contentguards: Kessel"
+  '{service_kessel_content_guard_href}remove_role/':
+    post:
+      description: Remove a role for this object from users/groups.
+      operationId: contentguards_service_kessel_remove_role
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_kessel_content_guard_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NestedRole"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/NestedRole"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/NestedRole"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NestedRoleResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Remove a role
+      tags:
+      - "Contentguards: Kessel"
   /api/pulp/{pulp_domain}/api/v3/datarepair/7272/:
     post:
       description: "Trigger an asynchronous task that repairs repository version content_ids\
@@ -23012,8 +23659,8 @@ paths:
       - description: Pulp type* `core.artifact` - core.artifact* `core.openpgp` -
           core.openpgp* `container.pull-through` - container.pull-through* `container.container`
           - container.container* `hugging_face.hugging-face` - hugging_face.hugging-face*
-          `npm.npm` - npm.npm* `python.python` - python.python* `rpm.rpm` - rpm.rpm*
-          `maven.maven` - maven.maven* `file.file` - file.file
+          `npm.npm` - npm.npm* `python.python` - python.python* `file.file` - file.file*
+          `rpm.rpm` - rpm.rpm* `maven.maven` - maven.maven
         explode: true
         in: query
         name: pulp_type
@@ -23036,7 +23683,7 @@ paths:
           - core.artifact* `core.openpgp` - core.openpgp* `container.pull-through`
           - container.pull-through* `container.container` - container.container* `hugging_face.hugging-face`
           - hugging_face.hugging-face* `npm.npm` - npm.npm* `python.python` - python.python*
-          `rpm.rpm` - rpm.rpm* `maven.maven` - maven.maven* `file.file` - file.file
+          `file.file` - file.file* `rpm.rpm` - rpm.rpm* `maven.maven` - maven.maven
         explode: false
         in: query
         name: pulp_type__in
@@ -34757,7 +35404,7 @@ paths:
           type: array
         style: form
       - description: Pulp type* `hugging_face.hugging-face` - hugging_face.hugging-face*
-          `python.python` - python.python* `rpm.rpm` - rpm.rpm* `file.file` - file.file
+          `python.python` - python.python* `file.file` - file.file* `rpm.rpm` - rpm.rpm
         explode: true
         in: query
         name: pulp_type
@@ -34771,8 +35418,8 @@ paths:
           type: string
         style: form
       - description: Multiple values may be separated by commas.* `hugging_face.hugging-face`
-          - hugging_face.hugging-face* `python.python` - python.python* `rpm.rpm`
-          - rpm.rpm* `file.file` - file.file
+          - hugging_face.hugging-face* `python.python` - python.python* `file.file`
+          - file.file* `rpm.rpm` - rpm.rpm
         explode: false
         in: query
         name: pulp_type__in
@@ -38648,9 +39295,9 @@ paths:
         style: form
       - description: Pulp type* `container.container` - container.container* `container.pull-through`
           - container.pull-through* `hugging_face.hugging-face` - hugging_face.hugging-face*
-          `npm.npm` - npm.npm* `python.python` - python.python* `rpm.rpm` - rpm.rpm*
-          `rpm.uln` - rpm.uln* `maven.maven` - maven.maven* `file.file` - file.file*
-          `file.git` - file.git
+          `npm.npm` - npm.npm* `python.python` - python.python* `file.file` - file.file*
+          `file.git` - file.git* `rpm.rpm` - rpm.rpm* `rpm.uln` - rpm.uln* `maven.maven`
+          - maven.maven
         explode: true
         in: query
         name: pulp_type
@@ -38672,8 +39319,8 @@ paths:
       - description: Multiple values may be separated by commas.* `container.container`
           - container.container* `container.pull-through` - container.pull-through*
           `hugging_face.hugging-face` - hugging_face.hugging-face* `npm.npm` - npm.npm*
-          `python.python` - python.python* `rpm.rpm` - rpm.rpm* `rpm.uln` - rpm.uln*
-          `maven.maven` - maven.maven* `file.file` - file.file* `file.git` - file.git
+          `python.python` - python.python* `file.file` - file.file* `file.git` - file.git*
+          `rpm.rpm` - rpm.rpm* `rpm.uln` - rpm.uln* `maven.maven` - maven.maven
         explode: false
         in: query
         name: pulp_type__in
@@ -47738,8 +48385,8 @@ paths:
       - description: Pulp type* `core.openpgp` - core.openpgp* `container.container`
           - container.container* `container.container-push` - container.container-push*
           `hugging_face.hugging-face` - hugging_face.hugging-face* `npm.npm` - npm.npm*
-          `python.python` - python.python* `rpm.rpm` - rpm.rpm* `maven.maven` - maven.maven*
-          `file.file` - file.file
+          `python.python` - python.python* `file.file` - file.file* `rpm.rpm` - rpm.rpm*
+          `maven.maven` - maven.maven
         explode: true
         in: query
         name: pulp_type
@@ -47760,8 +48407,8 @@ paths:
       - description: Multiple values may be separated by commas.* `core.openpgp` -
           core.openpgp* `container.container` - container.container* `container.container-push`
           - container.container-push* `hugging_face.hugging-face` - hugging_face.hugging-face*
-          `npm.npm` - npm.npm* `python.python` - python.python* `rpm.rpm` - rpm.rpm*
-          `maven.maven` - maven.maven* `file.file` - file.file
+          `npm.npm` - npm.npm* `python.python` - python.python* `file.file` - file.file*
+          `rpm.rpm` - rpm.rpm* `maven.maven` - maven.maven
         explode: false
         in: query
         name: pulp_type__in
@@ -64017,6 +64664,350 @@ paths:
       summary: Remove a role
       tags:
       - Task-Schedules
+  /api/pulp/{pulp_domain}/api/v3/task_profiling_config/:
+    get:
+      description: "ViewSet exposing full CRUD for task profiling configurations (PULP-2862).Superuser-only\
+        \ for EVERY action, including safe reads. Enforced with an explicit``permission_classes\
+        \ = [IsSuperuser]`` rather than an access-policy ``admin`` principal:PulpServiceAccessPolicy.has_permission\
+        \ grants cross-cutting SAFE-method reads (public-*domains, the admin-readonly\
+        \ group, DOMAIN_ACCESS_POLICIES) BEFORE a viewset's statements areevaluated,\
+        \ which would otherwise let a non-superuser list or retrieve these configurations.A\
+        \ direct DRF permission is not subject to those grants. Configurations are\
+        \ global (nopulp_domain); since only superusers — who legitimately see every\
+        \ domain — may access them,the global queryset is not a cross-domain leak."
+      operationId: task_profiling_config_list
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - description: Number of results to return per page.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: The initial index from which to return the results.
+        explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+        style: form
+      - explode: false
+        in: path
+        name: pulp_domain
+        required: true
+        schema:
+          type: string
+        style: simple
+        x-isDomain: true
+      - description: A list of fields to include in the response.
+        explode: true
+        in: query
+        name: fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: A list of fields to exclude from the response.
+        explode: true
+        in: query
+        name: exclude_fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Paginatedservice.TaskProfilingConfigResponseList"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: List task profiling configs
+      tags:
+      - Task_Profiling_Config
+    post:
+      description: "ViewSet exposing full CRUD for task profiling configurations (PULP-2862).Superuser-only\
+        \ for EVERY action, including safe reads. Enforced with an explicit``permission_classes\
+        \ = [IsSuperuser]`` rather than an access-policy ``admin`` principal:PulpServiceAccessPolicy.has_permission\
+        \ grants cross-cutting SAFE-method reads (public-*domains, the admin-readonly\
+        \ group, DOMAIN_ACCESS_POLICIES) BEFORE a viewset's statements areevaluated,\
+        \ which would otherwise let a non-superuser list or retrieve these configurations.A\
+        \ direct DRF permission is not subject to those grants. Configurations are\
+        \ global (nopulp_domain); since only superusers — who legitimately see every\
+        \ domain — may access them,the global queryset is not a cross-domain leak."
+      operationId: task_profiling_config_create
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: pulp_domain
+        required: true
+        schema:
+          type: string
+        style: simple
+        x-isDomain: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/service.TaskProfilingConfig"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/service.TaskProfilingConfig"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/service.TaskProfilingConfig"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service.TaskProfilingConfigResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Create a task profiling config
+      tags:
+      - Task_Profiling_Config
+  '{service_task_profiling_config_href}':
+    delete:
+      description: "ViewSet exposing full CRUD for task profiling configurations (PULP-2862).Superuser-only\
+        \ for EVERY action, including safe reads. Enforced with an explicit``permission_classes\
+        \ = [IsSuperuser]`` rather than an access-policy ``admin`` principal:PulpServiceAccessPolicy.has_permission\
+        \ grants cross-cutting SAFE-method reads (public-*domains, the admin-readonly\
+        \ group, DOMAIN_ACCESS_POLICIES) BEFORE a viewset's statements areevaluated,\
+        \ which would otherwise let a non-superuser list or retrieve these configurations.A\
+        \ direct DRF permission is not subject to those grants. Configurations are\
+        \ global (nopulp_domain); since only superusers — who legitimately see every\
+        \ domain — may access them,the global queryset is not a cross-domain leak."
+      operationId: task_profiling_config_delete
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_task_profiling_config_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: No response body
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Delete a task profiling config
+      tags:
+      - Task_Profiling_Config
+    get:
+      description: "ViewSet exposing full CRUD for task profiling configurations (PULP-2862).Superuser-only\
+        \ for EVERY action, including safe reads. Enforced with an explicit``permission_classes\
+        \ = [IsSuperuser]`` rather than an access-policy ``admin`` principal:PulpServiceAccessPolicy.has_permission\
+        \ grants cross-cutting SAFE-method reads (public-*domains, the admin-readonly\
+        \ group, DOMAIN_ACCESS_POLICIES) BEFORE a viewset's statements areevaluated,\
+        \ which would otherwise let a non-superuser list or retrieve these configurations.A\
+        \ direct DRF permission is not subject to those grants. Configurations are\
+        \ global (nopulp_domain); since only superusers — who legitimately see every\
+        \ domain — may access them,the global queryset is not a cross-domain leak."
+      operationId: task_profiling_config_read
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_task_profiling_config_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: A list of fields to include in the response.
+        explode: true
+        in: query
+        name: fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: A list of fields to exclude from the response.
+        explode: true
+        in: query
+        name: exclude_fields
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service.TaskProfilingConfigResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Inspect a task profiling config
+      tags:
+      - Task_Profiling_Config
+    patch:
+      description: "ViewSet exposing full CRUD for task profiling configurations (PULP-2862).Superuser-only\
+        \ for EVERY action, including safe reads. Enforced with an explicit``permission_classes\
+        \ = [IsSuperuser]`` rather than an access-policy ``admin`` principal:PulpServiceAccessPolicy.has_permission\
+        \ grants cross-cutting SAFE-method reads (public-*domains, the admin-readonly\
+        \ group, DOMAIN_ACCESS_POLICIES) BEFORE a viewset's statements areevaluated,\
+        \ which would otherwise let a non-superuser list or retrieve these configurations.A\
+        \ direct DRF permission is not subject to those grants. Configurations are\
+        \ global (nopulp_domain); since only superusers — who legitimately see every\
+        \ domain — may access them,the global queryset is not a cross-domain leak."
+      operationId: task_profiling_config_partial_update
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_task_profiling_config_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Patchedservice.TaskProfilingConfig"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/Patchedservice.TaskProfilingConfig"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/Patchedservice.TaskProfilingConfig"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service.TaskProfilingConfigResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Update a task profiling config
+      tags:
+      - Task_Profiling_Config
+    put:
+      description: "ViewSet exposing full CRUD for task profiling configurations (PULP-2862).Superuser-only\
+        \ for EVERY action, including safe reads. Enforced with an explicit``permission_classes\
+        \ = [IsSuperuser]`` rather than an access-policy ``admin`` principal:PulpServiceAccessPolicy.has_permission\
+        \ grants cross-cutting SAFE-method reads (public-*domains, the admin-readonly\
+        \ group, DOMAIN_ACCESS_POLICIES) BEFORE a viewset's statements areevaluated,\
+        \ which would otherwise let a non-superuser list or retrieve these configurations.A\
+        \ direct DRF permission is not subject to those grants. Configurations are\
+        \ global (nopulp_domain); since only superusers — who legitimately see every\
+        \ domain — may access them,the global queryset is not a cross-domain leak."
+      operationId: task_profiling_config_update
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: service_task_profiling_config_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/service.TaskProfilingConfig"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/service.TaskProfilingConfig"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/service.TaskProfilingConfig"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/service.TaskProfilingConfigResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Update a task profiling config
+      tags:
+      - Task_Profiling_Config
   /api/pulp/{pulp_domain}/api/v3/tasks/:
     get:
       description: "A customized named ModelViewSet that knows how to register itself\
@@ -71568,40 +72559,64 @@ components:
     ArtifactDistributionResponse:
       description: A serializer for ArtifactDistribution.
       example:
-        pulp_labels:
-          key: pulp_labels
+        base_path: base_path
+        pulp_last_updated: 2000-01-23T04:56:07.000+00:00
         hidden: false
-        name: name
-        content_guard: https://openapi-generator.tech
+        pulp_created: 2000-01-23T04:56:07.000+00:00
         pulp_href: https://openapi-generator.tech
+        repository_version: https://openapi-generator.tech
+        no_content_change_since: no_content_change_since
+        content_guard: https://openapi-generator.tech
+        base_url: base_url
         content_guard_prn: content_guard_prn
         prn: prn
-        pulp_last_updated: 2000-01-23T04:56:07.000+00:00
-        pulp_created: 2000-01-23T04:56:07.000+00:00
-        repository_version: https://openapi-generator.tech
-        base_url: base_url
-        no_content_change_since: no_content_change_since
-        base_path: base_path
-      properties:
         pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
+          key: pulp_labels
+        name: name
+      properties:
+        base_path:
+          description: The base (relative) path component of the published url. Avoid
+            paths that                     overlap with other distribution base paths
+            (e.g. "foo" and "foo/bar")
+          type: string
+        pulp_last_updated:
+          description: "Timestamp of the last time this resource was updated. Note:\
+            \ for immutable resources - like content, repository versions, and publication\
+            \ - pulp_created and pulp_last_updated dates will be the same."
+          format: date-time
+          readOnly: true
+          type: string
         hidden:
           default: false
           description: Whether this distribution should be shown in the content app.
           type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
+        pulp_created:
+          description: Timestamp of creation.
+          format: date-time
+          readOnly: true
+          type: string
+        pulp_href:
+          format: uri
+          readOnly: true
+          type: string
+        repository_version:
+          description: RepositoryVersion to be served
+          format: uri
+          nullable: true
+          type: string
+        no_content_change_since:
+          description: "Timestamp since when the distributed content served by this\
+            \ distribution has not changed. If equals to `null`, no guarantee is provided\
+            \ about content changes."
+          readOnly: true
           type: string
         content_guard:
           description: An optional content-guard.
           format: uri
           nullable: true
           type: string
-        pulp_href:
-          format: uri
+        base_url:
+          description: The URL for accessing the publication as defined by this distribution.
           readOnly: true
           type: string
         content_guard_prn:
@@ -71613,37 +72628,13 @@ components:
           description: The Pulp Resource Name (PRN).
           readOnly: true
           type: string
-        pulp_last_updated:
-          description: "Timestamp of the last time this resource was updated. Note:\
-            \ for immutable resources - like content, repository versions, and publication\
-            \ - pulp_created and pulp_last_updated dates will be the same."
-          format: date-time
-          readOnly: true
-          type: string
-        pulp_created:
-          description: Timestamp of creation.
-          format: date-time
-          readOnly: true
-          type: string
-        repository_version:
-          description: RepositoryVersion to be served
-          format: uri
-          nullable: true
-          type: string
-        base_url:
-          description: The URL for accessing the publication as defined by this distribution.
-          readOnly: true
-          type: string
-        no_content_change_since:
-          description: "Timestamp since when the distributed content served by this\
-            \ distribution has not changed. If equals to `null`, no guarantee is provided\
-            \ about content changes."
-          readOnly: true
-          type: string
-        base_path:
-          description: The base (relative) path component of the published url. Avoid
-            paths that                     overlap with other distribution base paths
-            (e.g. "foo" and "foo/bar")
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
           type: string
       required:
       - base_path
@@ -73544,9 +74535,9 @@ components:
           minLength: 1
           type: string
         jq_filter:
-          description: "A JQ syntax compatible filter. If jq_filter is not set, then\
-            \ the value willonly be Base64 decoded and checked as an explicit string\
-            \ match."
+          description: "A simple dotted path (e.g. .a.b.c) used to extract the value\
+            \ from the Base64 decoded JSON header. If jq_filter is not set, the header\
+            \ value is only Base64 decoded and checked as an explicit string match."
           minLength: 1
           nullable: true
           type: string
@@ -73602,9 +74593,9 @@ components:
           description: The value that will authorize the request.
           type: string
         jq_filter:
-          description: "A JQ syntax compatible filter. If jq_filter is not set, then\
-            \ the value willonly be Base64 decoded and checked as an explicit string\
-            \ match."
+          description: "A simple dotted path (e.g. .a.b.c) used to extract the value\
+            \ from the Base64 decoded JSON header. If jq_filter is not set, the header\
+            \ value is only Base64 decoded and checked as an explicit string match."
           nullable: true
           type: string
       required:
@@ -75698,34 +76689,34 @@ components:
         next: http://api.example.org/accounts/?offset=400&limit=100
         previous: http://api.example.org/accounts/?offset=200&limit=100
         results:
-        - pulp_labels:
-            key: pulp_labels
+        - base_path: base_path
+          pulp_last_updated: 2000-01-23T04:56:07.000+00:00
           hidden: false
-          name: name
-          content_guard: https://openapi-generator.tech
+          pulp_created: 2000-01-23T04:56:07.000+00:00
           pulp_href: https://openapi-generator.tech
+          repository_version: https://openapi-generator.tech
+          no_content_change_since: no_content_change_since
+          content_guard: https://openapi-generator.tech
+          base_url: base_url
           content_guard_prn: content_guard_prn
           prn: prn
-          pulp_last_updated: 2000-01-23T04:56:07.000+00:00
-          pulp_created: 2000-01-23T04:56:07.000+00:00
-          repository_version: https://openapi-generator.tech
-          base_url: base_url
-          no_content_change_since: no_content_change_since
-          base_path: base_path
-        - pulp_labels:
+          pulp_labels:
             key: pulp_labels
-          hidden: false
           name: name
-          content_guard: https://openapi-generator.tech
+        - base_path: base_path
+          pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          hidden: false
+          pulp_created: 2000-01-23T04:56:07.000+00:00
           pulp_href: https://openapi-generator.tech
+          repository_version: https://openapi-generator.tech
+          no_content_change_since: no_content_change_since
+          content_guard: https://openapi-generator.tech
+          base_url: base_url
           content_guard_prn: content_guard_prn
           prn: prn
-          pulp_last_updated: 2000-01-23T04:56:07.000+00:00
-          pulp_created: 2000-01-23T04:56:07.000+00:00
-          repository_version: https://openapi-generator.tech
-          base_url: base_url
-          no_content_change_since: no_content_change_since
-          base_path: base_path
+          pulp_labels:
+            key: pulp_labels
+          name: name
       properties:
         count:
           example: 123
@@ -78738,39 +79729,39 @@ components:
         next: http://api.example.org/accounts/?offset=400&limit=100
         previous: http://api.example.org/accounts/?offset=200&limit=100
         results:
-        - pulp_labels:
-            key: pulp_labels
-          hidden: false
-          name: name
-          content_guard: https://openapi-generator.tech
-          pulp_href: https://openapi-generator.tech
-          content_guard_prn: content_guard_prn
-          prn: prn
-          repository: https://openapi-generator.tech
+        - base_path: base_path
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          hidden: false
+          repository: https://openapi-generator.tech
           pulp_created: 2000-01-23T04:56:07.000+00:00
+          pulp_href: https://openapi-generator.tech
           repository_version: https://openapi-generator.tech
           no_content_change_since: no_content_change_since
-          base_path: base_path
+          content_guard: https://openapi-generator.tech
+          content_guard_prn: content_guard_prn
+          prn: prn
+          pulp_labels:
+            key: pulp_labels
+          name: name
           registry_path: registry_path
           remote: https://openapi-generator.tech
           namespace: https://openapi-generator.tech
           private: true
           description: description
-        - pulp_labels:
-            key: pulp_labels
-          hidden: false
-          name: name
-          content_guard: https://openapi-generator.tech
-          pulp_href: https://openapi-generator.tech
-          content_guard_prn: content_guard_prn
-          prn: prn
-          repository: https://openapi-generator.tech
+        - base_path: base_path
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          hidden: false
+          repository: https://openapi-generator.tech
           pulp_created: 2000-01-23T04:56:07.000+00:00
+          pulp_href: https://openapi-generator.tech
           repository_version: https://openapi-generator.tech
           no_content_change_since: no_content_change_since
-          base_path: base_path
+          content_guard: https://openapi-generator.tech
+          content_guard_prn: content_guard_prn
+          prn: prn
+          pulp_labels:
+            key: pulp_labels
+          name: name
           registry_path: registry_path
           remote: https://openapi-generator.tech
           namespace: https://openapi-generator.tech
@@ -78846,20 +79837,20 @@ components:
         next: http://api.example.org/accounts/?offset=400&limit=100
         previous: http://api.example.org/accounts/?offset=200&limit=100
         results:
-        - pulp_labels:
-            key: pulp_labels
-          hidden: false
-          name: name
-          content_guard: https://openapi-generator.tech
-          pulp_href: https://openapi-generator.tech
-          content_guard_prn: content_guard_prn
-          prn: prn
-          repository: https://openapi-generator.tech
+        - base_path: base_path
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          hidden: false
+          repository: https://openapi-generator.tech
           pulp_created: 2000-01-23T04:56:07.000+00:00
+          pulp_href: https://openapi-generator.tech
           repository_version: https://openapi-generator.tech
           no_content_change_since: no_content_change_since
-          base_path: base_path
+          content_guard: https://openapi-generator.tech
+          content_guard_prn: content_guard_prn
+          prn: prn
+          pulp_labels:
+            key: pulp_labels
+          name: name
           remote: https://openapi-generator.tech
           distributions:
           - https://openapi-generator.tech
@@ -78867,20 +79858,20 @@ components:
           namespace: https://openapi-generator.tech
           private: true
           description: description
-        - pulp_labels:
-            key: pulp_labels
-          hidden: false
-          name: name
-          content_guard: https://openapi-generator.tech
-          pulp_href: https://openapi-generator.tech
-          content_guard_prn: content_guard_prn
-          prn: prn
-          repository: https://openapi-generator.tech
+        - base_path: base_path
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          hidden: false
+          repository: https://openapi-generator.tech
           pulp_created: 2000-01-23T04:56:07.000+00:00
+          pulp_href: https://openapi-generator.tech
           repository_version: https://openapi-generator.tech
           no_content_change_since: no_content_change_since
-          base_path: base_path
+          content_guard: https://openapi-generator.tech
+          content_guard_prn: content_guard_prn
+          prn: prn
+          pulp_labels:
+            key: pulp_labels
+          name: name
           remote: https://openapi-generator.tech
           distributions:
           - https://openapi-generator.tech
@@ -79012,32 +80003,32 @@ components:
         next: http://api.example.org/accounts/?offset=400&limit=100
         previous: http://api.example.org/accounts/?offset=200&limit=100
         results:
-        - pulp_labels:
-            key: pulp_labels
-          retain_repo_versions: 1
-          name: name
-          versions_href: https://openapi-generator.tech
-          pulp_href: https://openapi-generator.tech
-          manifest_signing_service: https://openapi-generator.tech
-          prn: prn
-          pulp_last_updated: 2000-01-23T04:56:07.000+00:00
-          retain_checkpoints: 1
-          pulp_created: 2000-01-23T04:56:07.000+00:00
+        - manifest_signing_service: https://openapi-generator.tech
           latest_version_href: https://openapi-generator.tech
           description: description
-        - pulp_labels:
-            key: pulp_labels
-          retain_repo_versions: 1
-          name: name
-          versions_href: https://openapi-generator.tech
-          pulp_href: https://openapi-generator.tech
-          manifest_signing_service: https://openapi-generator.tech
-          prn: prn
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
-          retain_checkpoints: 1
           pulp_created: 2000-01-23T04:56:07.000+00:00
+          pulp_href: https://openapi-generator.tech
+          retain_checkpoints: 1
+          versions_href: https://openapi-generator.tech
+          retain_repo_versions: 1
+          prn: prn
+          pulp_labels:
+            key: pulp_labels
+          name: name
+        - manifest_signing_service: https://openapi-generator.tech
           latest_version_href: https://openapi-generator.tech
           description: description
+          pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          pulp_created: 2000-01-23T04:56:07.000+00:00
+          pulp_href: https://openapi-generator.tech
+          retain_checkpoints: 1
+          versions_href: https://openapi-generator.tech
+          retain_repo_versions: 1
+          prn: prn
+          pulp_labels:
+            key: pulp_labels
+          name: name
       properties:
         count:
           example: 123
@@ -79666,6 +80657,7 @@ components:
           - https://openapi-generator.tech
           - https://openapi-generator.tech
           manifest: PULP_MANIFEST
+          sha256sums: ""
           checkpoint: true
         - pulp_href: https://openapi-generator.tech
           prn: prn
@@ -79677,6 +80669,7 @@ components:
           - https://openapi-generator.tech
           - https://openapi-generator.tech
           manifest: PULP_MANIFEST
+          sha256sums: ""
           checkpoint: true
       properties:
         count:
@@ -79805,6 +80798,7 @@ components:
           remote: https://openapi-generator.tech
           autopublish: false
           manifest: PULP_MANIFEST
+          sha256sums: ""
           last_sync_details: ""
         - pulp_href: https://openapi-generator.tech
           prn: prn
@@ -79821,6 +80815,7 @@ components:
           remote: https://openapi-generator.tech
           autopublish: false
           manifest: PULP_MANIFEST
+          sha256sums: ""
           last_sync_details: ""
       properties:
         count:
@@ -82820,6 +83815,48 @@ components:
       - count
       - results
       type: object
+    Paginatedservice.KesselContentGuardResponseList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?offset=400&limit=100
+        previous: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+        - pulp_href: https://openapi-generator.tech
+          prn: prn
+          pulp_created: 2000-01-23T04:56:07.000+00:00
+          pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          name: name
+          description: description
+          permission: permission
+        - pulp_href: https://openapi-generator.tech
+          prn: prn
+          pulp_created: 2000-01-23T04:56:07.000+00:00
+          pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          name: name
+          description: description
+          permission: permission
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?offset=400&limit=100
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?offset=200&limit=100
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/service.KesselContentGuardResponse"
+          type: array
+      required:
+      - count
+      - results
+      type: object
     Paginatedservice.PyPIYankMonitorResponseList:
       example:
         count: 123
@@ -82865,6 +83902,56 @@ components:
         results:
           items:
             $ref: "#/components/schemas/service.PyPIYankMonitorResponse"
+          type: array
+      required:
+      - count
+      - results
+      type: object
+    Paginatedservice.TaskProfilingConfigResponseList:
+      example:
+        count: 123
+        next: http://api.example.org/accounts/?offset=400&limit=100
+        previous: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+        - pulp_href: https://openapi-generator.tech
+          prn: prn
+          pulp_created: 2000-01-23T04:56:07.000+00:00
+          pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          name: name
+          repository: https://openapi-generator.tech
+          task_name: task_name
+          probability: 0.8008281904610115
+          profilers:
+          - profilers
+          - profilers
+        - pulp_href: https://openapi-generator.tech
+          prn: prn
+          pulp_created: 2000-01-23T04:56:07.000+00:00
+          pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          name: name
+          repository: https://openapi-generator.tech
+          task_name: task_name
+          probability: 0.8008281904610115
+          profilers:
+          - profilers
+          - profilers
+      properties:
+        count:
+          example: 123
+          type: integer
+        next:
+          example: http://api.example.org/accounts/?offset=400&limit=100
+          format: uri
+          nullable: true
+          type: string
+        previous:
+          example: http://api.example.org/accounts/?offset=200&limit=100
+          format: uri
+          nullable: true
+          type: string
+        results:
+          items:
+            $ref: "#/components/schemas/service.TaskProfilingConfigResponse"
           type: array
       required:
       - count
@@ -83135,9 +84222,9 @@ components:
           minLength: 1
           type: string
         jq_filter:
-          description: "A JQ syntax compatible filter. If jq_filter is not set, then\
-            \ the value willonly be Base64 decoded and checked as an explicit string\
-            \ match."
+          description: "A simple dotted path (e.g. .a.b.c) used to extract the value\
+            \ from the Base64 decoded JSON header. If jq_filter is not set, the header\
+            \ value is only Base64 decoded and checked as an explicit string match."
           minLength: 1
           nullable: true
           type: string
@@ -83618,24 +84705,16 @@ components:
     Patchedcontainer.ContainerDistribution:
       description: A serializer for ContainerDistribution.
       properties:
-        pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
+        base_path:
+          description: The base (relative) path component of the published url. Avoid
+            paths that                     overlap with other distribution base paths
+            (e.g. "foo" and "foo/bar")
+          minLength: 1
+          type: string
         hidden:
           default: false
           description: Whether this distribution should be shown in the content app.
           type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          minLength: 1
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
         repository:
           description: The latest RepositoryVersion for this Repository will be served.
           format: uri
@@ -83646,10 +84725,18 @@ components:
           format: uri
           nullable: true
           type: string
-        base_path:
-          description: The base (relative) path component of the published url. Avoid
-            paths that                     overlap with other distribution base paths
-            (e.g. "foo" and "foo/bar")
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
           minLength: 1
           type: string
         private:
@@ -83666,24 +84753,16 @@ components:
       description: A serializer for a specialized pull-through distribution referencing
         sub-distributions.
       properties:
-        pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
+        base_path:
+          description: The base (relative) path component of the published url. Avoid
+            paths that                     overlap with other distribution base paths
+            (e.g. "foo" and "foo/bar")
+          minLength: 1
+          type: string
         hidden:
           default: false
           description: Whether this distribution should be shown in the content app.
           type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          minLength: 1
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
         repository:
           description: The latest RepositoryVersion for this Repository will be served.
           format: uri
@@ -83694,10 +84773,18 @@ components:
           format: uri
           nullable: true
           type: string
-        base_path:
-          description: The base (relative) path component of the published url. Avoid
-            paths that                     overlap with other distribution base paths
-            (e.g. "foo" and "foo/bar")
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
           minLength: 1
           type: string
         remote:
@@ -83871,25 +84958,14 @@ components:
     Patchedcontainer.ContainerPushRepository:
       description: Serializer for Container Push Repositories.
       properties:
-        pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
-        retain_repo_versions:
-          description: Retain X versions of the repository. Default is null which
-            retains all versions.
-          format: int64
-          minimum: 1
-          nullable: true
-          type: integer
-        name:
-          description: A unique name for this repository.
-          minLength: 1
-          type: string
         manifest_signing_service:
           description: A reference to an associated signing service.
           format: uri
+          nullable: true
+          type: string
+        description:
+          description: An optional description.
+          minLength: 1
           nullable: true
           type: string
         retain_checkpoints:
@@ -83899,10 +84975,21 @@ components:
           minimum: 1
           nullable: true
           type: integer
-        description:
-          description: An optional description.
-          minLength: 1
+        retain_repo_versions:
+          description: Retain X versions of the repository. Default is null which
+            retains all versions.
+          format: int64
+          minimum: 1
           nullable: true
+          type: integer
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
+        name:
+          description: A unique name for this repository.
+          minLength: 1
           type: string
       type: object
     Patchedcontainer.ContainerRemote:
@@ -84514,6 +85601,18 @@ components:
           minLength: 1
           nullable: true
           type: string
+        sha256sums:
+          allOf:
+          - $ref: "#/components/schemas/Sha256sumsEnum"
+          default: disabled
+          description: "Whether to generate SHA256SUMS files, and where to place them.\
+            \ 'root' writes a single file at the root of the repository, 'directory'\
+            \ writes one in every directory. Each file lists every file below it,\
+            \ with paths relative to itself.* `disabled` - Do not generate SHA256SUMS\
+            \ files.* `root` - Generate a single SHA256SUMS at the root of the repository,\
+            \ listing every file by its path relative to the root.* `directory` -\
+            \ Generate a SHA256SUMS in every directory of the repository, each listing\
+            \ every file below it by its path relative to that directory."
       type: object
     Patchedhugging_face.HuggingFaceDistribution:
       description: A Serializer for HuggingFaceDistribution with pull-through caching
@@ -86011,6 +87110,52 @@ components:
           type: string
         features:
           description: The list of features required to access the content.
+          items:
+            minLength: 1
+            type: string
+          type: array
+      type: object
+    Patchedservice.KesselContentGuard:
+      description: A serializer for KesselContentGuard.
+      properties:
+        name:
+          description: The unique name.
+          minLength: 1
+          type: string
+        description:
+          description: An optional description.
+          minLength: 1
+          nullable: true
+          type: string
+        permission:
+          description: "Kessel permission the requesting principal must have on its\
+            \ org's default workspace, e.g. content_sources_repository_view."
+          minLength: 1
+          type: string
+      type: object
+    Patchedservice.TaskProfilingConfig:
+      description: A serializer for the TaskProfilingConfig model.Every supplied parameter
+        is validated; an invalid request is rejected with a 400that names the offending
+        field (PULP-2862).
+      properties:
+        name:
+          description: "Unique, non-empty name for the configuration."
+          type: string
+        repository:
+          description: The repository to profile the task against.
+          format: uri
+          type: string
+        task_name:
+          description: "Dotted path of a registered, dispatchable task to profile."
+          minLength: 1
+          type: string
+        probability:
+          description: Sampling probability in the inclusive range 0.0 to 1.0.
+          format: double
+          type: number
+        profilers:
+          description: "Non-empty list of profiler names; each must be one of: memory,\
+            \ memray, pyinstrument."
           items:
             minLength: 1
             type: string
@@ -87555,6 +88700,17 @@ components:
       - key
       - value
       type: object
+    Sha256sumsEnum:
+      description: "* `disabled` - Do not generate SHA256SUMS files.* `root` - Generate\
+        \ a single SHA256SUMS at the root of the repository, listing every file by\
+        \ its path relative to the root.* `directory` - Generate a SHA256SUMS in every\
+        \ directory of the repository, each listing every file below it by its path\
+        \ relative to that directory."
+      enum:
+      - disabled
+      - root
+      - directory
+      type: string
     SigningServiceResponse:
       description: A serializer for the model declaring a signing service.
       example:
@@ -89394,24 +90550,16 @@ components:
     container.ContainerDistribution:
       description: A serializer for ContainerDistribution.
       properties:
-        pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
+        base_path:
+          description: The base (relative) path component of the published url. Avoid
+            paths that                     overlap with other distribution base paths
+            (e.g. "foo" and "foo/bar")
+          minLength: 1
+          type: string
         hidden:
           default: false
           description: Whether this distribution should be shown in the content app.
           type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          minLength: 1
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
         repository:
           description: The latest RepositoryVersion for this Repository will be served.
           format: uri
@@ -89422,10 +90570,18 @@ components:
           format: uri
           nullable: true
           type: string
-        base_path:
-          description: The base (relative) path component of the published url. Avoid
-            paths that                     overlap with other distribution base paths
-            (e.g. "foo" and "foo/bar")
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
           minLength: 1
           type: string
         private:
@@ -89444,60 +90600,30 @@ components:
     container.ContainerDistributionResponse:
       description: A serializer for ContainerDistribution.
       example:
-        pulp_labels:
-          key: pulp_labels
-        hidden: false
-        name: name
-        content_guard: https://openapi-generator.tech
-        pulp_href: https://openapi-generator.tech
-        content_guard_prn: content_guard_prn
-        prn: prn
-        repository: https://openapi-generator.tech
+        base_path: base_path
         pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+        hidden: false
+        repository: https://openapi-generator.tech
         pulp_created: 2000-01-23T04:56:07.000+00:00
+        pulp_href: https://openapi-generator.tech
         repository_version: https://openapi-generator.tech
         no_content_change_since: no_content_change_since
-        base_path: base_path
+        content_guard: https://openapi-generator.tech
+        content_guard_prn: content_guard_prn
+        prn: prn
+        pulp_labels:
+          key: pulp_labels
+        name: name
         registry_path: registry_path
         remote: https://openapi-generator.tech
         namespace: https://openapi-generator.tech
         private: true
         description: description
       properties:
-        pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
-        hidden:
-          default: false
-          description: Whether this distribution should be shown in the content app.
-          type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
-        pulp_href:
-          format: uri
-          readOnly: true
-          type: string
-        content_guard_prn:
-          description: The Pulp Resource Name (PRN) of the associated optional content
-            guard.
-          readOnly: true
-          type: string
-        prn:
-          description: The Pulp Resource Name (PRN).
-          readOnly: true
-          type: string
-        repository:
-          description: The latest RepositoryVersion for this Repository will be served.
-          format: uri
-          nullable: true
+        base_path:
+          description: The base (relative) path component of the published url. Avoid
+            paths that                     overlap with other distribution base paths
+            (e.g. "foo" and "foo/bar")
           type: string
         pulp_last_updated:
           description: "Timestamp of the last time this resource was updated. Note:\
@@ -89506,9 +90632,22 @@ components:
           format: date-time
           readOnly: true
           type: string
+        hidden:
+          default: false
+          description: Whether this distribution should be shown in the content app.
+          type: boolean
+        repository:
+          description: The latest RepositoryVersion for this Repository will be served.
+          format: uri
+          nullable: true
+          type: string
         pulp_created:
           description: Timestamp of creation.
           format: date-time
+          readOnly: true
+          type: string
+        pulp_href:
+          format: uri
           readOnly: true
           type: string
         repository_version:
@@ -89522,10 +90661,27 @@ components:
             \ about content changes."
           readOnly: true
           type: string
-        base_path:
-          description: The base (relative) path component of the published url. Avoid
-            paths that                     overlap with other distribution base paths
-            (e.g. "foo" and "foo/bar")
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
+        content_guard_prn:
+          description: The Pulp Resource Name (PRN) of the associated optional content
+            guard.
+          readOnly: true
+          type: string
+        prn:
+          description: The Pulp Resource Name (PRN).
+          readOnly: true
+          type: string
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
           type: string
         registry_path:
           description: The Registry hostname/name/ to use with docker pull command
@@ -89614,24 +90770,16 @@ components:
       description: A serializer for a specialized pull-through distribution referencing
         sub-distributions.
       properties:
-        pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
+        base_path:
+          description: The base (relative) path component of the published url. Avoid
+            paths that                     overlap with other distribution base paths
+            (e.g. "foo" and "foo/bar")
+          minLength: 1
+          type: string
         hidden:
           default: false
           description: Whether this distribution should be shown in the content app.
           type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          minLength: 1
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
         repository:
           description: The latest RepositoryVersion for this Repository will be served.
           format: uri
@@ -89642,10 +90790,18 @@ components:
           format: uri
           nullable: true
           type: string
-        base_path:
-          description: The base (relative) path component of the published url. Avoid
-            paths that                     overlap with other distribution base paths
-            (e.g. "foo" and "foo/bar")
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
           minLength: 1
           type: string
         remote:
@@ -89677,20 +90833,20 @@ components:
       description: A serializer for a specialized pull-through distribution referencing
         sub-distributions.
       example:
-        pulp_labels:
-          key: pulp_labels
-        hidden: false
-        name: name
-        content_guard: https://openapi-generator.tech
-        pulp_href: https://openapi-generator.tech
-        content_guard_prn: content_guard_prn
-        prn: prn
-        repository: https://openapi-generator.tech
+        base_path: base_path
         pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+        hidden: false
+        repository: https://openapi-generator.tech
         pulp_created: 2000-01-23T04:56:07.000+00:00
+        pulp_href: https://openapi-generator.tech
         repository_version: https://openapi-generator.tech
         no_content_change_since: no_content_change_since
-        base_path: base_path
+        content_guard: https://openapi-generator.tech
+        content_guard_prn: content_guard_prn
+        prn: prn
+        pulp_labels:
+          key: pulp_labels
+        name: name
         remote: https://openapi-generator.tech
         distributions:
         - https://openapi-generator.tech
@@ -89699,40 +90855,10 @@ components:
         private: true
         description: description
       properties:
-        pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
-        hidden:
-          default: false
-          description: Whether this distribution should be shown in the content app.
-          type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
-        pulp_href:
-          format: uri
-          readOnly: true
-          type: string
-        content_guard_prn:
-          description: The Pulp Resource Name (PRN) of the associated optional content
-            guard.
-          readOnly: true
-          type: string
-        prn:
-          description: The Pulp Resource Name (PRN).
-          readOnly: true
-          type: string
-        repository:
-          description: The latest RepositoryVersion for this Repository will be served.
-          format: uri
-          nullable: true
+        base_path:
+          description: The base (relative) path component of the published url. Avoid
+            paths that                     overlap with other distribution base paths
+            (e.g. "foo" and "foo/bar")
           type: string
         pulp_last_updated:
           description: "Timestamp of the last time this resource was updated. Note:\
@@ -89741,9 +90867,22 @@ components:
           format: date-time
           readOnly: true
           type: string
+        hidden:
+          default: false
+          description: Whether this distribution should be shown in the content app.
+          type: boolean
+        repository:
+          description: The latest RepositoryVersion for this Repository will be served.
+          format: uri
+          nullable: true
+          type: string
         pulp_created:
           description: Timestamp of creation.
           format: date-time
+          readOnly: true
+          type: string
+        pulp_href:
+          format: uri
           readOnly: true
           type: string
         repository_version:
@@ -89757,10 +90896,27 @@ components:
             \ about content changes."
           readOnly: true
           type: string
-        base_path:
-          description: The base (relative) path component of the published url. Avoid
-            paths that                     overlap with other distribution base paths
-            (e.g. "foo" and "foo/bar")
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
+        content_guard_prn:
+          description: The Pulp Resource Name (PRN) of the associated optional content
+            guard.
+          readOnly: true
+          type: string
+        prn:
+          description: The Pulp Resource Name (PRN).
+          readOnly: true
+          type: string
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
           type: string
         remote:
           description: Remote that can be used to fetch content when using pull-through
@@ -90114,25 +91270,14 @@ components:
     container.ContainerPushRepository:
       description: Serializer for Container Push Repositories.
       properties:
-        pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
-        retain_repo_versions:
-          description: Retain X versions of the repository. Default is null which
-            retains all versions.
-          format: int64
-          minimum: 1
-          nullable: true
-          type: integer
-        name:
-          description: A unique name for this repository.
-          minLength: 1
-          type: string
         manifest_signing_service:
           description: A reference to an associated signing service.
           format: uri
+          nullable: true
+          type: string
+        description:
+          description: An optional description.
+          minLength: 1
           nullable: true
           type: string
         retain_checkpoints:
@@ -90142,10 +91287,21 @@ components:
           minimum: 1
           nullable: true
           type: integer
-        description:
-          description: An optional description.
-          minLength: 1
+        retain_repo_versions:
+          description: Retain X versions of the repository. Default is null which
+            retains all versions.
+          format: int64
+          minimum: 1
           nullable: true
+          type: integer
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
+        name:
+          description: A unique name for this repository.
+          minLength: 1
           type: string
       required:
       - name
@@ -90153,70 +91309,24 @@ components:
     container.ContainerPushRepositoryResponse:
       description: Serializer for Container Push Repositories.
       example:
-        pulp_labels:
-          key: pulp_labels
-        retain_repo_versions: 1
-        name: name
-        versions_href: https://openapi-generator.tech
-        pulp_href: https://openapi-generator.tech
         manifest_signing_service: https://openapi-generator.tech
-        prn: prn
-        pulp_last_updated: 2000-01-23T04:56:07.000+00:00
-        retain_checkpoints: 1
-        pulp_created: 2000-01-23T04:56:07.000+00:00
         latest_version_href: https://openapi-generator.tech
         description: description
-      properties:
+        pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+        pulp_created: 2000-01-23T04:56:07.000+00:00
+        pulp_href: https://openapi-generator.tech
+        retain_checkpoints: 1
+        versions_href: https://openapi-generator.tech
+        retain_repo_versions: 1
+        prn: prn
         pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
-        retain_repo_versions:
-          description: Retain X versions of the repository. Default is null which
-            retains all versions.
-          format: int64
-          minimum: 1
-          nullable: true
-          type: integer
-        name:
-          description: A unique name for this repository.
-          type: string
-        versions_href:
-          format: uri
-          readOnly: true
-          type: string
-        pulp_href:
-          format: uri
-          readOnly: true
-          type: string
+          key: pulp_labels
+        name: name
+      properties:
         manifest_signing_service:
           description: A reference to an associated signing service.
           format: uri
           nullable: true
-          type: string
-        prn:
-          description: The Pulp Resource Name (PRN).
-          readOnly: true
-          type: string
-        pulp_last_updated:
-          description: "Timestamp of the last time this resource was updated. Note:\
-            \ for immutable resources - like content, repository versions, and publication\
-            \ - pulp_created and pulp_last_updated dates will be the same."
-          format: date-time
-          readOnly: true
-          type: string
-        retain_checkpoints:
-          description: Retain X checkpoint publications for the repository. Default
-            is null which retains all checkpoints.
-          format: int64
-          minimum: 1
-          nullable: true
-          type: integer
-        pulp_created:
-          description: Timestamp of creation.
-          format: date-time
-          readOnly: true
           type: string
         latest_version_href:
           format: uri
@@ -90225,6 +91335,52 @@ components:
         description:
           description: An optional description.
           nullable: true
+          type: string
+        pulp_last_updated:
+          description: "Timestamp of the last time this resource was updated. Note:\
+            \ for immutable resources - like content, repository versions, and publication\
+            \ - pulp_created and pulp_last_updated dates will be the same."
+          format: date-time
+          readOnly: true
+          type: string
+        pulp_created:
+          description: Timestamp of creation.
+          format: date-time
+          readOnly: true
+          type: string
+        pulp_href:
+          format: uri
+          readOnly: true
+          type: string
+        retain_checkpoints:
+          description: Retain X checkpoint publications for the repository. Default
+            is null which retains all checkpoints.
+          format: int64
+          minimum: 1
+          nullable: true
+          type: integer
+        versions_href:
+          format: uri
+          readOnly: true
+          type: string
+        retain_repo_versions:
+          description: Retain X versions of the repository. Default is null which
+            retains all versions.
+          format: int64
+          minimum: 1
+          nullable: true
+          type: integer
+        prn:
+          description: The Pulp Resource Name (PRN).
+          readOnly: true
+          type: string
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
+        name:
+          description: A unique name for this repository.
           type: string
       required:
       - name
@@ -91675,6 +92831,16 @@ components:
           minLength: 1
           nullable: true
           type: string
+        sha256sums:
+          allOf:
+          - $ref: "#/components/schemas/Sha256sumsEnum"
+          description: "Whether to generate SHA256SUMS files, and where to place them.\
+            \ Defaults to the setting on the repository being published.* `disabled`\
+            \ - Do not generate SHA256SUMS files.* `root` - Generate a single SHA256SUMS\
+            \ at the root of the repository, listing every file by its path relative\
+            \ to the root.* `directory` - Generate a SHA256SUMS in every directory\
+            \ of the repository, each listing every file below it by its path relative\
+            \ to that directory."
         checkpoint:
           type: boolean
       type: object
@@ -91691,6 +92857,7 @@ components:
         - https://openapi-generator.tech
         - https://openapi-generator.tech
         manifest: PULP_MANIFEST
+        sha256sums: ""
         checkpoint: true
       properties:
         pulp_href:
@@ -91733,6 +92900,16 @@ components:
             the files.
           nullable: true
           type: string
+        sha256sums:
+          allOf:
+          - $ref: "#/components/schemas/Sha256sumsEnum"
+          description: "Whether to generate SHA256SUMS files, and where to place them.\
+            \ Defaults to the setting on the repository being published.* `disabled`\
+            \ - Do not generate SHA256SUMS files.* `root` - Generate a single SHA256SUMS\
+            \ at the root of the repository, listing every file by its path relative\
+            \ to the root.* `directory` - Generate a SHA256SUMS in every directory\
+            \ of the repository, each listing every file below it by its path relative\
+            \ to that directory."
         checkpoint:
           type: boolean
       type: object
@@ -92078,6 +93255,18 @@ components:
           minLength: 1
           nullable: true
           type: string
+        sha256sums:
+          allOf:
+          - $ref: "#/components/schemas/Sha256sumsEnum"
+          default: disabled
+          description: "Whether to generate SHA256SUMS files, and where to place them.\
+            \ 'root' writes a single file at the root of the repository, 'directory'\
+            \ writes one in every directory. Each file lists every file below it,\
+            \ with paths relative to itself.* `disabled` - Do not generate SHA256SUMS\
+            \ files.* `root` - Generate a single SHA256SUMS at the root of the repository,\
+            \ listing every file by its path relative to the root.* `directory` -\
+            \ Generate a SHA256SUMS in every directory of the repository, each listing\
+            \ every file below it by its path relative to that directory."
       required:
       - name
       type: object
@@ -92099,6 +93288,7 @@ components:
         remote: https://openapi-generator.tech
         autopublish: false
         manifest: PULP_MANIFEST
+        sha256sums: ""
         last_sync_details: ""
       properties:
         pulp_href:
@@ -92171,6 +93361,18 @@ components:
             the files.
           nullable: true
           type: string
+        sha256sums:
+          allOf:
+          - $ref: "#/components/schemas/Sha256sumsEnum"
+          default: disabled
+          description: "Whether to generate SHA256SUMS files, and where to place them.\
+            \ 'root' writes a single file at the root of the repository, 'directory'\
+            \ writes one in every directory. Each file lists every file below it,\
+            \ with paths relative to itself.* `disabled` - Do not generate SHA256SUMS\
+            \ files.* `root` - Generate a single SHA256SUMS at the root of the repository,\
+            \ listing every file by its path relative to the root.* `directory` -\
+            \ Generate a SHA256SUMS in every directory of the repository, each listing\
+            \ every file below it by its path relative to that directory."
         last_sync_details:
           description: Details about the last sync of this repository.
           readOnly: true
@@ -99281,6 +100483,73 @@ components:
       - header_name
       - name
       type: object
+    service.KesselContentGuard:
+      description: A serializer for KesselContentGuard.
+      properties:
+        name:
+          description: The unique name.
+          minLength: 1
+          type: string
+        description:
+          description: An optional description.
+          minLength: 1
+          nullable: true
+          type: string
+        permission:
+          description: "Kessel permission the requesting principal must have on its\
+            \ org's default workspace, e.g. content_sources_repository_view."
+          minLength: 1
+          type: string
+      required:
+      - name
+      - permission
+      type: object
+    service.KesselContentGuardResponse:
+      description: A serializer for KesselContentGuard.
+      example:
+        pulp_href: https://openapi-generator.tech
+        prn: prn
+        pulp_created: 2000-01-23T04:56:07.000+00:00
+        pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+        name: name
+        description: description
+        permission: permission
+      properties:
+        pulp_href:
+          format: uri
+          readOnly: true
+          type: string
+        prn:
+          description: The Pulp Resource Name (PRN).
+          readOnly: true
+          type: string
+        pulp_created:
+          description: Timestamp of creation.
+          format: date-time
+          readOnly: true
+          type: string
+        pulp_last_updated:
+          description: "Timestamp of the last time this resource was updated. Note:\
+            \ for immutable resources - like content, repository versions, and publication\
+            \ - pulp_created and pulp_last_updated dates will be the same."
+          format: date-time
+          readOnly: true
+          type: string
+        name:
+          description: The unique name.
+          type: string
+        description:
+          description: An optional description.
+          nullable: true
+          type: string
+        permission:
+          description: "Kessel permission the requesting principal must have on its\
+            \ org's default workspace, e.g. content_sources_repository_view."
+          type: string
+      required:
+      - name
+      - permission
+      type: object
     service.PyPIYankMonitor:
       description: A serializer for the PyPIYankMonitor Model.
       properties:
@@ -99369,6 +100638,104 @@ components:
           type: string
       required:
       - name
+      type: object
+    service.TaskProfilingConfig:
+      description: A serializer for the TaskProfilingConfig model.Every supplied parameter
+        is validated; an invalid request is rejected with a 400that names the offending
+        field (PULP-2862).
+      properties:
+        name:
+          description: "Unique, non-empty name for the configuration."
+          type: string
+        repository:
+          description: The repository to profile the task against.
+          format: uri
+          type: string
+        task_name:
+          description: "Dotted path of a registered, dispatchable task to profile."
+          minLength: 1
+          type: string
+        probability:
+          description: Sampling probability in the inclusive range 0.0 to 1.0.
+          format: double
+          type: number
+        profilers:
+          description: "Non-empty list of profiler names; each must be one of: memory,\
+            \ memray, pyinstrument."
+          items:
+            minLength: 1
+            type: string
+          type: array
+      required:
+      - name
+      - probability
+      - profilers
+      - repository
+      - task_name
+      type: object
+    service.TaskProfilingConfigResponse:
+      description: A serializer for the TaskProfilingConfig model.Every supplied parameter
+        is validated; an invalid request is rejected with a 400that names the offending
+        field (PULP-2862).
+      example:
+        pulp_href: https://openapi-generator.tech
+        prn: prn
+        pulp_created: 2000-01-23T04:56:07.000+00:00
+        pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+        name: name
+        repository: https://openapi-generator.tech
+        task_name: task_name
+        probability: 0.8008281904610115
+        profilers:
+        - profilers
+        - profilers
+      properties:
+        pulp_href:
+          format: uri
+          readOnly: true
+          type: string
+        prn:
+          description: The Pulp Resource Name (PRN).
+          readOnly: true
+          type: string
+        pulp_created:
+          description: Timestamp of creation.
+          format: date-time
+          readOnly: true
+          type: string
+        pulp_last_updated:
+          description: "Timestamp of the last time this resource was updated. Note:\
+            \ for immutable resources - like content, repository versions, and publication\
+            \ - pulp_created and pulp_last_updated dates will be the same."
+          format: date-time
+          readOnly: true
+          type: string
+        name:
+          description: "Unique, non-empty name for the configuration."
+          type: string
+        repository:
+          description: The repository to profile the task against.
+          format: uri
+          type: string
+        task_name:
+          description: "Dotted path of a registered, dispatchable task to profile."
+          type: string
+        probability:
+          description: Sampling probability in the inclusive range 0.0 to 1.0.
+          format: double
+          type: number
+        profilers:
+          description: "Non-empty list of profiler names; each must be one of: memory,\
+            \ memray, pyinstrument."
+          items:
+            type: string
+          type: array
+      required:
+      - name
+      - probability
+      - profilers
+      - repository
+      - task_name
       type: object
     service.VulnerabilityReportResponse:
       description: A serializer for the VulnerabilityReport Model.
