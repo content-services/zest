@@ -46,6 +46,8 @@ type FileFileRepositoryResponse struct {
 	Autopublish *bool `json:"autopublish,omitempty"`
 	// Filename to use for manifest file containing metadata for all the files.
 	Manifest NullableString `json:"manifest,omitempty"`
+	// Whether to generate SHA256SUMS files, and where to place them. 'root' writes a single file at the root of the repository, 'directory' writes one in every directory. Each file lists every file below it, with paths relative to itself.* `disabled` - Do not generate SHA256SUMS files.* `root` - Generate a single SHA256SUMS at the root of the repository, listing every file by its path relative to the root.* `directory` - Generate a SHA256SUMS in every directory of the repository, each listing every file below it by its path relative to that directory.
+	Sha256sums *Sha256sumsEnum `json:"sha256sums,omitempty"`
 	// Details about the last sync of this repository.
 	LastSyncDetails interface{} `json:"last_sync_details,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -64,6 +66,8 @@ func NewFileFileRepositoryResponse(name string) *FileFileRepositoryResponse {
 	this.Autopublish = &autopublish
 	var manifest string = "PULP_MANIFEST"
 	this.Manifest = *NewNullableString(&manifest)
+	var sha256sums Sha256sumsEnum = SHA256SUMSENUM_DISABLED
+	this.Sha256sums = &sha256sums
 	return &this
 }
 
@@ -76,6 +80,8 @@ func NewFileFileRepositoryResponseWithDefaults() *FileFileRepositoryResponse {
 	this.Autopublish = &autopublish
 	var manifest string = "PULP_MANIFEST"
 	this.Manifest = *NewNullableString(&manifest)
+	var sha256sums Sha256sumsEnum = SHA256SUMSENUM_DISABLED
+	this.Sha256sums = &sha256sums
 	return &this
 }
 
@@ -569,6 +575,38 @@ func (o *FileFileRepositoryResponse) UnsetManifest() {
 	o.Manifest.Unset()
 }
 
+// GetSha256sums returns the Sha256sums field value if set, zero value otherwise.
+func (o *FileFileRepositoryResponse) GetSha256sums() Sha256sumsEnum {
+	if o == nil || IsNil(o.Sha256sums) {
+		var ret Sha256sumsEnum
+		return ret
+	}
+	return *o.Sha256sums
+}
+
+// GetSha256sumsOk returns a tuple with the Sha256sums field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FileFileRepositoryResponse) GetSha256sumsOk() (*Sha256sumsEnum, bool) {
+	if o == nil || IsNil(o.Sha256sums) {
+		return nil, false
+	}
+	return o.Sha256sums, true
+}
+
+// HasSha256sums returns a boolean if a field has been set.
+func (o *FileFileRepositoryResponse) HasSha256sums() bool {
+	if o != nil && !IsNil(o.Sha256sums) {
+		return true
+	}
+
+	return false
+}
+
+// SetSha256sums gets a reference to the given Sha256sumsEnum and assigns it to the Sha256sums field.
+func (o *FileFileRepositoryResponse) SetSha256sums(v Sha256sumsEnum) {
+	o.Sha256sums = &v
+}
+
 // GetLastSyncDetails returns the LastSyncDetails field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *FileFileRepositoryResponse) GetLastSyncDetails() interface{} {
 	if o == nil {
@@ -652,6 +690,9 @@ func (o FileFileRepositoryResponse) ToMap() (map[string]interface{}, error) {
 	if o.Manifest.IsSet() {
 		toSerialize["manifest"] = o.Manifest.Get()
 	}
+	if !IsNil(o.Sha256sums) {
+		toSerialize["sha256sums"] = o.Sha256sums
+	}
 	if o.LastSyncDetails != nil {
 		toSerialize["last_sync_details"] = o.LastSyncDetails
 	}
@@ -712,6 +753,7 @@ func (o *FileFileRepositoryResponse) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "remote")
 		delete(additionalProperties, "autopublish")
 		delete(additionalProperties, "manifest")
+		delete(additionalProperties, "sha256sums")
 		delete(additionalProperties, "last_sync_details")
 		o.AdditionalProperties = additionalProperties
 	}

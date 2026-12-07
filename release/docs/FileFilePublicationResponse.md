@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **Repository** | Pointer to **string** | A URI of the repository to be published. | [optional] 
 **Distributions** | Pointer to **[]string** | This publication is currently hosted as defined by these distributions. | [optional] [readonly] 
 **Manifest** | Pointer to **NullableString** | Filename to use for manifest file containing metadata for all the files. | [optional] [default to "PULP_MANIFEST"]
+**Sha256sums** | Pointer to [**Sha256sumsEnum**](Sha256sumsEnum.md) | Whether to generate SHA256SUMS files, and where to place them. Defaults to the setting on the repository being published.* &#x60;disabled&#x60; - Do not generate SHA256SUMS files.* &#x60;root&#x60; - Generate a single SHA256SUMS at the root of the repository, listing every file by its path relative to the root.* &#x60;directory&#x60; - Generate a SHA256SUMS in every directory of the repository, each listing every file below it by its path relative to that directory. | [optional] 
 **Checkpoint** | Pointer to **bool** |  | [optional] 
 
 ## Methods
@@ -243,6 +244,31 @@ HasManifest returns a boolean if a field has been set.
 `func (o *FileFilePublicationResponse) UnsetManifest()`
 
 UnsetManifest ensures that no value is present for Manifest, not even an explicit nil
+### GetSha256sums
+
+`func (o *FileFilePublicationResponse) GetSha256sums() Sha256sumsEnum`
+
+GetSha256sums returns the Sha256sums field if non-nil, zero value otherwise.
+
+### GetSha256sumsOk
+
+`func (o *FileFilePublicationResponse) GetSha256sumsOk() (*Sha256sumsEnum, bool)`
+
+GetSha256sumsOk returns a tuple with the Sha256sums field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSha256sums
+
+`func (o *FileFilePublicationResponse) SetSha256sums(v Sha256sumsEnum)`
+
+SetSha256sums sets Sha256sums field to given value.
+
+### HasSha256sums
+
+`func (o *FileFilePublicationResponse) HasSha256sums() bool`
+
+HasSha256sums returns a boolean if a field has been set.
+
 ### GetCheckpoint
 
 `func (o *FileFilePublicationResponse) GetCheckpoint() bool`
