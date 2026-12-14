@@ -18,7 +18,9 @@ Name | Type | Description | Notes
 **Remote** | Pointer to **NullableString** | An optional remote to use by default when syncing. | [optional] 
 **Autopublish** | Pointer to **bool** | Whether to automatically create publications for new repository versions, and update any distributions pointing to this repository. | [optional] [default to false]
 **Manifest** | Pointer to **NullableString** | Filename to use for manifest file containing metadata for all the files. | [optional] [default to "PULP_MANIFEST"]
+**Sha256sums** | Pointer to [**Sha256sumsEnum**](Sha256sumsEnum.md) | Whether to generate SHA256SUMS files, and where to place them. &#39;root&#39; writes a single file at the root of the repository, &#39;directory&#39; writes one in every directory. Each file lists every file below it, with paths relative to itself.* &#x60;disabled&#x60; - Do not generate SHA256SUMS files.* &#x60;root&#x60; - Generate a single SHA256SUMS at the root of the repository, listing every file by its path relative to the root.* &#x60;directory&#x60; - Generate a SHA256SUMS in every directory of the repository, each listing every file below it by its path relative to that directory. | [optional] [default to SHA256SUMSENUM_DISABLED]
 **LastSyncDetails** | Pointer to **interface{}** | Details about the last sync of this repository. | [optional] [readonly] 
+**Versioned** | Pointer to **bool** | TECH PREVIEW: Whether the repository keeps repository versions. Unversioned repositories store their content directly and do not support publications or version retention. Can only be set on creation. | [optional] [default to true]
 
 ## Methods
 
@@ -434,6 +436,31 @@ HasManifest returns a boolean if a field has been set.
 `func (o *FileFileRepositoryResponse) UnsetManifest()`
 
 UnsetManifest ensures that no value is present for Manifest, not even an explicit nil
+### GetSha256sums
+
+`func (o *FileFileRepositoryResponse) GetSha256sums() Sha256sumsEnum`
+
+GetSha256sums returns the Sha256sums field if non-nil, zero value otherwise.
+
+### GetSha256sumsOk
+
+`func (o *FileFileRepositoryResponse) GetSha256sumsOk() (*Sha256sumsEnum, bool)`
+
+GetSha256sumsOk returns a tuple with the Sha256sums field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSha256sums
+
+`func (o *FileFileRepositoryResponse) SetSha256sums(v Sha256sumsEnum)`
+
+SetSha256sums sets Sha256sums field to given value.
+
+### HasSha256sums
+
+`func (o *FileFileRepositoryResponse) HasSha256sums() bool`
+
+HasSha256sums returns a boolean if a field has been set.
+
 ### GetLastSyncDetails
 
 `func (o *FileFileRepositoryResponse) GetLastSyncDetails() interface{}`
@@ -469,6 +496,31 @@ HasLastSyncDetails returns a boolean if a field has been set.
 `func (o *FileFileRepositoryResponse) UnsetLastSyncDetails()`
 
 UnsetLastSyncDetails ensures that no value is present for LastSyncDetails, not even an explicit nil
+### GetVersioned
+
+`func (o *FileFileRepositoryResponse) GetVersioned() bool`
+
+GetVersioned returns the Versioned field if non-nil, zero value otherwise.
+
+### GetVersionedOk
+
+`func (o *FileFileRepositoryResponse) GetVersionedOk() (*bool, bool)`
+
+GetVersionedOk returns a tuple with the Versioned field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVersioned
+
+`func (o *FileFileRepositoryResponse) SetVersioned(v bool)`
+
+SetVersioned sets Versioned field to given value.
+
+### HasVersioned
+
+`func (o *FileFileRepositoryResponse) HasVersioned() bool`
+
+HasVersioned returns a boolean if a field has been set.
+
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

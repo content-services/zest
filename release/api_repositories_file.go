@@ -176,7 +176,7 @@ func (r RepositoriesFileAPIRepositoriesFileFileCreateRequest) Execute() (*FileFi
 /*
 RepositoriesFileFileCreate Create a file repository
 
-FileRepository represents a single file repository, to which content can be synced, added,or removed.
+FileRepository represents a single file repository, to which content can be synced, added,or removed. Repositories with versioned=False (TECH PREVIEW) store their content withoutrepository versions.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param pulpDomain
@@ -674,7 +674,7 @@ func (r RepositoriesFileAPIRepositoriesFileFileListRequest) Execute() (*Paginate
 /*
 RepositoriesFileFileList List file repositorys
 
-FileRepository represents a single file repository, to which content can be synced, added,or removed.
+FileRepository represents a single file repository, to which content can be synced, added,or removed. Repositories with versioned=False (TECH PREVIEW) store their content withoutrepository versions.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param pulpDomain
@@ -1482,7 +1482,7 @@ func (r RepositoriesFileAPIRepositoriesFileFileReadRequest) Execute() (*FileFile
 /*
 RepositoriesFileFileRead Inspect a file repository
 
-FileRepository represents a single file repository, to which content can be synced, added,or removed.
+FileRepository represents a single file repository, to which content can be synced, added,or removed. Repositories with versioned=False (TECH PREVIEW) store their content withoutrepository versions.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param fileFileRepositoryHref

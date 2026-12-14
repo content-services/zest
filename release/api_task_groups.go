@@ -18,6 +18,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 	"reflect"
 )
 
@@ -167,6 +168,18 @@ type TaskGroupsAPITaskGroupsListRequest struct {
 	xTaskDiagnostics *[]string
 	limit *int32
 	offset *int32
+	ordering *[]string
+	prnIn *[]string
+	pulpCreated *time.Time
+	pulpCreatedGt *time.Time
+	pulpCreatedGte *time.Time
+	pulpCreatedIsnull *bool
+	pulpCreatedLt *time.Time
+	pulpCreatedLte *time.Time
+	pulpCreatedRange *[]time.Time
+	pulpHrefIn *[]string
+	pulpIdIn *[]string
+	q *string
 	fields *[]string
 	excludeFields *[]string
 }
@@ -186,6 +199,78 @@ func (r TaskGroupsAPITaskGroupsListRequest) Limit(limit int32) TaskGroupsAPITask
 // The initial index from which to return the results.
 func (r TaskGroupsAPITaskGroupsListRequest) Offset(offset int32) TaskGroupsAPITaskGroupsListRequest {
 	r.offset = &offset
+	return r
+}
+
+// Ordering* &#x60;pulp_id&#x60; - Pulp id* &#x60;-pulp_id&#x60; - Pulp id (descending)* &#x60;pulp_created&#x60; - Pulp created* &#x60;-pulp_created&#x60; - Pulp created (descending)* &#x60;pulp_last_updated&#x60; - Pulp last updated* &#x60;-pulp_last_updated&#x60; - Pulp last updated (descending)* &#x60;description&#x60; - Description* &#x60;-description&#x60; - Description (descending)* &#x60;all_tasks_dispatched&#x60; - All tasks dispatched* &#x60;-all_tasks_dispatched&#x60; - All tasks dispatched (descending)* &#x60;pk&#x60; - Pk* &#x60;-pk&#x60; - Pk (descending)
+func (r TaskGroupsAPITaskGroupsListRequest) Ordering(ordering []string) TaskGroupsAPITaskGroupsListRequest {
+	r.ordering = &ordering
+	return r
+}
+
+// Multiple values may be separated by commas.
+func (r TaskGroupsAPITaskGroupsListRequest) PrnIn(prnIn []string) TaskGroupsAPITaskGroupsListRequest {
+	r.prnIn = &prnIn
+	return r
+}
+
+// Filter results where pulp_created matches value
+func (r TaskGroupsAPITaskGroupsListRequest) PulpCreated(pulpCreated time.Time) TaskGroupsAPITaskGroupsListRequest {
+	r.pulpCreated = &pulpCreated
+	return r
+}
+
+// Filter results where pulp_created is greater than value
+func (r TaskGroupsAPITaskGroupsListRequest) PulpCreatedGt(pulpCreatedGt time.Time) TaskGroupsAPITaskGroupsListRequest {
+	r.pulpCreatedGt = &pulpCreatedGt
+	return r
+}
+
+// Filter results where pulp_created is greater than or equal to value
+func (r TaskGroupsAPITaskGroupsListRequest) PulpCreatedGte(pulpCreatedGte time.Time) TaskGroupsAPITaskGroupsListRequest {
+	r.pulpCreatedGte = &pulpCreatedGte
+	return r
+}
+
+// Filter results where pulp_created has a null value
+func (r TaskGroupsAPITaskGroupsListRequest) PulpCreatedIsnull(pulpCreatedIsnull bool) TaskGroupsAPITaskGroupsListRequest {
+	r.pulpCreatedIsnull = &pulpCreatedIsnull
+	return r
+}
+
+// Filter results where pulp_created is less than value
+func (r TaskGroupsAPITaskGroupsListRequest) PulpCreatedLt(pulpCreatedLt time.Time) TaskGroupsAPITaskGroupsListRequest {
+	r.pulpCreatedLt = &pulpCreatedLt
+	return r
+}
+
+// Filter results where pulp_created is less than or equal to value
+func (r TaskGroupsAPITaskGroupsListRequest) PulpCreatedLte(pulpCreatedLte time.Time) TaskGroupsAPITaskGroupsListRequest {
+	r.pulpCreatedLte = &pulpCreatedLte
+	return r
+}
+
+// Filter results where pulp_created is between two comma separated values
+func (r TaskGroupsAPITaskGroupsListRequest) PulpCreatedRange(pulpCreatedRange []time.Time) TaskGroupsAPITaskGroupsListRequest {
+	r.pulpCreatedRange = &pulpCreatedRange
+	return r
+}
+
+// Multiple values may be separated by commas.
+func (r TaskGroupsAPITaskGroupsListRequest) PulpHrefIn(pulpHrefIn []string) TaskGroupsAPITaskGroupsListRequest {
+	r.pulpHrefIn = &pulpHrefIn
+	return r
+}
+
+// Multiple values may be separated by commas.
+func (r TaskGroupsAPITaskGroupsListRequest) PulpIdIn(pulpIdIn []string) TaskGroupsAPITaskGroupsListRequest {
+	r.pulpIdIn = &pulpIdIn
+	return r
+}
+
+// Filter results by using NOT, AND and OR operations on other filters
+func (r TaskGroupsAPITaskGroupsListRequest) Q(q string) TaskGroupsAPITaskGroupsListRequest {
+	r.q = &q
 	return r
 }
 
@@ -248,6 +333,42 @@ func (a *TaskGroupsAPIService) TaskGroupsListExecute(r TaskGroupsAPITaskGroupsLi
 	}
 	if r.offset != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "offset", r.offset, "form", "")
+	}
+	if r.ordering != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ordering", r.ordering, "form", "csv")
+	}
+	if r.prnIn != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "prn__in", r.prnIn, "form", "csv")
+	}
+	if r.pulpCreated != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pulp_created", r.pulpCreated, "form", "")
+	}
+	if r.pulpCreatedGt != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pulp_created__gt", r.pulpCreatedGt, "form", "")
+	}
+	if r.pulpCreatedGte != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pulp_created__gte", r.pulpCreatedGte, "form", "")
+	}
+	if r.pulpCreatedIsnull != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pulp_created__isnull", r.pulpCreatedIsnull, "form", "")
+	}
+	if r.pulpCreatedLt != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pulp_created__lt", r.pulpCreatedLt, "form", "")
+	}
+	if r.pulpCreatedLte != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pulp_created__lte", r.pulpCreatedLte, "form", "")
+	}
+	if r.pulpCreatedRange != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pulp_created__range", r.pulpCreatedRange, "form", "csv")
+	}
+	if r.pulpHrefIn != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pulp_href__in", r.pulpHrefIn, "form", "csv")
+	}
+	if r.pulpIdIn != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pulp_id__in", r.pulpIdIn, "form", "csv")
+	}
+	if r.q != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "q", r.q, "form", "")
 	}
 	if r.fields != nil {
 		t := *r.fields

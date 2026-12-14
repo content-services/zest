@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **RetainRepoVersions** | Pointer to **NullableInt64** | Retain X versions of the repository. Default is null which retains all versions. | [optional] 
 **RetainCheckpoints** | Pointer to **NullableInt64** | Retain X checkpoint publications for the repository. Default is null which retains all checkpoints. | [optional] 
 **Remote** | Pointer to **NullableString** | An optional remote to use by default when syncing. | [optional] 
+**Versioned** | Pointer to **bool** | Whether the repository keeps repository versions. Unversioned repositories store their content directly and serve their current state dynamically. Can only be set on creation. | [optional] [default to true]
 
 ## Methods
 
@@ -371,6 +372,31 @@ HasRemote returns a boolean if a field has been set.
 `func (o *MavenMavenRepositoryResponse) UnsetRemote()`
 
 UnsetRemote ensures that no value is present for Remote, not even an explicit nil
+### GetVersioned
+
+`func (o *MavenMavenRepositoryResponse) GetVersioned() bool`
+
+GetVersioned returns the Versioned field if non-nil, zero value otherwise.
+
+### GetVersionedOk
+
+`func (o *MavenMavenRepositoryResponse) GetVersionedOk() (*bool, bool)`
+
+GetVersionedOk returns a tuple with the Versioned field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVersioned
+
+`func (o *MavenMavenRepositoryResponse) SetVersioned(v bool)`
+
+SetVersioned sets Versioned field to given value.
+
+### HasVersioned
+
+`func (o *MavenMavenRepositoryResponse) HasVersioned() bool`
+
+HasVersioned returns a boolean if a field has been set.
+
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

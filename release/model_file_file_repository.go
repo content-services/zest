@@ -36,6 +36,10 @@ type FileFileRepository struct {
 	Autopublish *bool `json:"autopublish,omitempty"`
 	// Filename to use for manifest file containing metadata for all the files.
 	Manifest NullableString `json:"manifest,omitempty"`
+	// Whether to generate SHA256SUMS files, and where to place them. 'root' writes a single file at the root of the repository, 'directory' writes one in every directory. Each file lists every file below it, with paths relative to itself.* `disabled` - Do not generate SHA256SUMS files.* `root` - Generate a single SHA256SUMS at the root of the repository, listing every file by its path relative to the root.* `directory` - Generate a SHA256SUMS in every directory of the repository, each listing every file below it by its path relative to that directory.
+	Sha256sums *Sha256sumsEnum `json:"sha256sums,omitempty"`
+	// TECH PREVIEW: Whether the repository keeps repository versions. Unversioned repositories store their content directly and do not support publications or version retention. Can only be set on creation.
+	Versioned *bool `json:"versioned,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -52,6 +56,10 @@ func NewFileFileRepository(name string) *FileFileRepository {
 	this.Autopublish = &autopublish
 	var manifest string = "PULP_MANIFEST"
 	this.Manifest = *NewNullableString(&manifest)
+	var sha256sums Sha256sumsEnum = SHA256SUMSENUM_DISABLED
+	this.Sha256sums = &sha256sums
+	var versioned bool = true
+	this.Versioned = &versioned
 	return &this
 }
 
@@ -64,6 +72,10 @@ func NewFileFileRepositoryWithDefaults() *FileFileRepository {
 	this.Autopublish = &autopublish
 	var manifest string = "PULP_MANIFEST"
 	this.Manifest = *NewNullableString(&manifest)
+	var sha256sums Sha256sumsEnum = SHA256SUMSENUM_DISABLED
+	this.Sha256sums = &sha256sums
+	var versioned bool = true
+	this.Versioned = &versioned
 	return &this
 }
 
@@ -365,6 +377,70 @@ func (o *FileFileRepository) UnsetManifest() {
 	o.Manifest.Unset()
 }
 
+// GetSha256sums returns the Sha256sums field value if set, zero value otherwise.
+func (o *FileFileRepository) GetSha256sums() Sha256sumsEnum {
+	if o == nil || IsNil(o.Sha256sums) {
+		var ret Sha256sumsEnum
+		return ret
+	}
+	return *o.Sha256sums
+}
+
+// GetSha256sumsOk returns a tuple with the Sha256sums field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FileFileRepository) GetSha256sumsOk() (*Sha256sumsEnum, bool) {
+	if o == nil || IsNil(o.Sha256sums) {
+		return nil, false
+	}
+	return o.Sha256sums, true
+}
+
+// HasSha256sums returns a boolean if a field has been set.
+func (o *FileFileRepository) HasSha256sums() bool {
+	if o != nil && !IsNil(o.Sha256sums) {
+		return true
+	}
+
+	return false
+}
+
+// SetSha256sums gets a reference to the given Sha256sumsEnum and assigns it to the Sha256sums field.
+func (o *FileFileRepository) SetSha256sums(v Sha256sumsEnum) {
+	o.Sha256sums = &v
+}
+
+// GetVersioned returns the Versioned field value if set, zero value otherwise.
+func (o *FileFileRepository) GetVersioned() bool {
+	if o == nil || IsNil(o.Versioned) {
+		var ret bool
+		return ret
+	}
+	return *o.Versioned
+}
+
+// GetVersionedOk returns a tuple with the Versioned field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FileFileRepository) GetVersionedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Versioned) {
+		return nil, false
+	}
+	return o.Versioned, true
+}
+
+// HasVersioned returns a boolean if a field has been set.
+func (o *FileFileRepository) HasVersioned() bool {
+	if o != nil && !IsNil(o.Versioned) {
+		return true
+	}
+
+	return false
+}
+
+// SetVersioned gets a reference to the given bool and assigns it to the Versioned field.
+func (o *FileFileRepository) SetVersioned(v bool) {
+	o.Versioned = &v
+}
+
 func (o FileFileRepository) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -396,6 +472,12 @@ func (o FileFileRepository) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Manifest.IsSet() {
 		toSerialize["manifest"] = o.Manifest.Get()
+	}
+	if !IsNil(o.Sha256sums) {
+		toSerialize["sha256sums"] = o.Sha256sums
+	}
+	if !IsNil(o.Versioned) {
+		toSerialize["versioned"] = o.Versioned
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -448,6 +530,8 @@ func (o *FileFileRepository) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "remote")
 		delete(additionalProperties, "autopublish")
 		delete(additionalProperties, "manifest")
+		delete(additionalProperties, "sha256sums")
+		delete(additionalProperties, "versioned")
 		o.AdditionalProperties = additionalProperties
 	}
 

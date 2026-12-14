@@ -25,6 +25,8 @@ type FileFilePublication struct {
 	Repository *string `json:"repository,omitempty"`
 	// Filename to use for manifest file containing metadata for all the files.
 	Manifest NullableString `json:"manifest,omitempty"`
+	// Whether to generate SHA256SUMS files, and where to place them. Defaults to the setting on the repository being published.* `disabled` - Do not generate SHA256SUMS files.* `root` - Generate a single SHA256SUMS at the root of the repository, listing every file by its path relative to the root.* `directory` - Generate a SHA256SUMS in every directory of the repository, each listing every file below it by its path relative to that directory.
+	Sha256sums *Sha256sumsEnum `json:"sha256sums,omitempty"`
 	Checkpoint *bool `json:"checkpoint,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
@@ -158,6 +160,38 @@ func (o *FileFilePublication) UnsetManifest() {
 	o.Manifest.Unset()
 }
 
+// GetSha256sums returns the Sha256sums field value if set, zero value otherwise.
+func (o *FileFilePublication) GetSha256sums() Sha256sumsEnum {
+	if o == nil || IsNil(o.Sha256sums) {
+		var ret Sha256sumsEnum
+		return ret
+	}
+	return *o.Sha256sums
+}
+
+// GetSha256sumsOk returns a tuple with the Sha256sums field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FileFilePublication) GetSha256sumsOk() (*Sha256sumsEnum, bool) {
+	if o == nil || IsNil(o.Sha256sums) {
+		return nil, false
+	}
+	return o.Sha256sums, true
+}
+
+// HasSha256sums returns a boolean if a field has been set.
+func (o *FileFilePublication) HasSha256sums() bool {
+	if o != nil && !IsNil(o.Sha256sums) {
+		return true
+	}
+
+	return false
+}
+
+// SetSha256sums gets a reference to the given Sha256sumsEnum and assigns it to the Sha256sums field.
+func (o *FileFilePublication) SetSha256sums(v Sha256sumsEnum) {
+	o.Sha256sums = &v
+}
+
 // GetCheckpoint returns the Checkpoint field value if set, zero value otherwise.
 func (o *FileFilePublication) GetCheckpoint() bool {
 	if o == nil || IsNil(o.Checkpoint) {
@@ -209,6 +243,9 @@ func (o FileFilePublication) ToMap() (map[string]interface{}, error) {
 	if o.Manifest.IsSet() {
 		toSerialize["manifest"] = o.Manifest.Get()
 	}
+	if !IsNil(o.Sha256sums) {
+		toSerialize["sha256sums"] = o.Sha256sums
+	}
 	if !IsNil(o.Checkpoint) {
 		toSerialize["checkpoint"] = o.Checkpoint
 	}
@@ -237,6 +274,7 @@ func (o *FileFilePublication) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "repository_version")
 		delete(additionalProperties, "repository")
 		delete(additionalProperties, "manifest")
+		delete(additionalProperties, "sha256sums")
 		delete(additionalProperties, "checkpoint")
 		o.AdditionalProperties = additionalProperties
 	}

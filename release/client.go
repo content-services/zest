@@ -178,6 +178,8 @@ type APIClient struct {
 
 	ContentguardsHeaderAPI *ContentguardsHeaderAPIService
 
+	ContentguardsKesselAPI *ContentguardsKesselAPIService
+
 	ContentguardsRbacAPI *ContentguardsRbacAPIService
 
 	ContentguardsRhsmAPI *ContentguardsRhsmAPIService
@@ -378,6 +380,8 @@ type APIClient struct {
 
 	TaskGroupsAPI *TaskGroupsAPIService
 
+	TaskProfilingConfigAPI *TaskProfilingConfigAPIService
+
 	TaskSchedulesAPI *TaskSchedulesAPIService
 
 	TasksAPI *TasksAPIService
@@ -491,6 +495,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.ContentguardsEnvvarHeaderAPI = (*ContentguardsEnvvarHeaderAPIService)(&c.common)
 	c.ContentguardsFeatureAPI = (*ContentguardsFeatureAPIService)(&c.common)
 	c.ContentguardsHeaderAPI = (*ContentguardsHeaderAPIService)(&c.common)
+	c.ContentguardsKesselAPI = (*ContentguardsKesselAPIService)(&c.common)
 	c.ContentguardsRbacAPI = (*ContentguardsRbacAPIService)(&c.common)
 	c.ContentguardsRhsmAPI = (*ContentguardsRhsmAPIService)(&c.common)
 	c.ContentguardsX509API = (*ContentguardsX509APIService)(&c.common)
@@ -591,6 +596,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.SigningServicesAPI = (*SigningServicesAPIService)(&c.common)
 	c.StatusAPI = (*StatusAPIService)(&c.common)
 	c.TaskGroupsAPI = (*TaskGroupsAPIService)(&c.common)
+	c.TaskProfilingConfigAPI = (*TaskProfilingConfigAPIService)(&c.common)
 	c.TaskSchedulesAPI = (*TaskSchedulesAPIService)(&c.common)
 	c.TasksAPI = (*TasksAPIService)(&c.common)
 	c.TokenAPI = (*TokenAPIService)(&c.common)
