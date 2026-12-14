@@ -31,6 +31,8 @@ type PatchedmavenMavenRepository struct {
 	RetainCheckpoints NullableInt64 `json:"retain_checkpoints,omitempty"`
 	// An optional remote to use by default when syncing.
 	Remote NullableString `json:"remote,omitempty"`
+	// Whether the repository keeps repository versions. Unversioned repositories store their content directly and serve their current state dynamically. Can only be set on creation.
+	Versioned *bool `json:"versioned,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -42,6 +44,8 @@ type _PatchedmavenMavenRepository PatchedmavenMavenRepository
 // will change when the set of required properties is changed
 func NewPatchedmavenMavenRepository() *PatchedmavenMavenRepository {
 	this := PatchedmavenMavenRepository{}
+	var versioned bool = true
+	this.Versioned = &versioned
 	return &this
 }
 
@@ -50,6 +54,8 @@ func NewPatchedmavenMavenRepository() *PatchedmavenMavenRepository {
 // but it doesn't guarantee that properties required by API are set
 func NewPatchedmavenMavenRepositoryWithDefaults() *PatchedmavenMavenRepository {
 	this := PatchedmavenMavenRepository{}
+	var versioned bool = true
+	this.Versioned = &versioned
 	return &this
 }
 
@@ -285,6 +291,38 @@ func (o *PatchedmavenMavenRepository) UnsetRemote() {
 	o.Remote.Unset()
 }
 
+// GetVersioned returns the Versioned field value if set, zero value otherwise.
+func (o *PatchedmavenMavenRepository) GetVersioned() bool {
+	if o == nil || IsNil(o.Versioned) {
+		var ret bool
+		return ret
+	}
+	return *o.Versioned
+}
+
+// GetVersionedOk returns a tuple with the Versioned field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PatchedmavenMavenRepository) GetVersionedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Versioned) {
+		return nil, false
+	}
+	return o.Versioned, true
+}
+
+// HasVersioned returns a boolean if a field has been set.
+func (o *PatchedmavenMavenRepository) HasVersioned() bool {
+	if o != nil && !IsNil(o.Versioned) {
+		return true
+	}
+
+	return false
+}
+
+// SetVersioned gets a reference to the given bool and assigns it to the Versioned field.
+func (o *PatchedmavenMavenRepository) SetVersioned(v bool) {
+	o.Versioned = &v
+}
+
 func (o PatchedmavenMavenRepository) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -312,6 +350,9 @@ func (o PatchedmavenMavenRepository) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Remote.IsSet() {
 		toSerialize["remote"] = o.Remote.Get()
+	}
+	if !IsNil(o.Versioned) {
+		toSerialize["versioned"] = o.Versioned
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -341,6 +382,7 @@ func (o *PatchedmavenMavenRepository) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "retain_repo_versions")
 		delete(additionalProperties, "retain_checkpoints")
 		delete(additionalProperties, "remote")
+		delete(additionalProperties, "versioned")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -37,7 +37,7 @@ type HeaderContentGuardResponse struct {
 	HeaderName string `json:"header_name"`
 	// The value that will authorize the request.
 	HeaderValue string `json:"header_value"`
-	// A JQ syntax compatible filter. If jq_filter is not set, then the value willonly be Base64 decoded and checked as an explicit string match.
+	// A simple dotted path (e.g. .a.b.c) used to extract the value from the Base64 decoded JSON header. If jq_filter is not set, the header value is only Base64 decoded and checked as an explicit string match.
 	JqFilter NullableString `json:"jq_filter,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
