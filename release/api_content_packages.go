@@ -289,6 +289,7 @@ type ContentPackagesAPIContentNpmPackagesListRequest struct {
 	repositoryVersion *string
 	repositoryVersionAdded *string
 	repositoryVersionRemoved *string
+	version *string
 	fields *[]string
 	excludeFields *[]string
 }
@@ -387,6 +388,12 @@ func (r ContentPackagesAPIContentNpmPackagesListRequest) RepositoryVersionAdded(
 
 func (r ContentPackagesAPIContentNpmPackagesListRequest) RepositoryVersionRemoved(repositoryVersionRemoved string) ContentPackagesAPIContentNpmPackagesListRequest {
 	r.repositoryVersionRemoved = &repositoryVersionRemoved
+	return r
+}
+
+// Filter results where version matches value
+func (r ContentPackagesAPIContentNpmPackagesListRequest) Version(version string) ContentPackagesAPIContentNpmPackagesListRequest {
+	r.version = &version
 	return r
 }
 
@@ -493,6 +500,9 @@ func (a *ContentPackagesAPIService) ContentNpmPackagesListExecute(r ContentPacka
 	}
 	if r.repositoryVersionRemoved != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "repository_version_removed", r.repositoryVersionRemoved, "form", "")
+	}
+	if r.version != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "version", r.version, "form", "")
 	}
 	if r.fields != nil {
 		t := *r.fields

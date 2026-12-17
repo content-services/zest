@@ -405,6 +405,7 @@ docs/MavenMetadataUpload.md
 docs/MavenPackageLicenseResponse.md
 docs/MavenPackageReleaseResponse.md
 docs/MavenPathIndexStatusResponse.md
+docs/MavenRepositoryCopy.md
 docs/MavenRepositoryFlatPackageResponse.md
 docs/MavenRepositoryMetricsResponse.md
 docs/MavenRepositoryPackageResponse.md
@@ -980,6 +981,7 @@ model_maven_metadata_upload.go
 model_maven_package_license_response.go
 model_maven_package_release_response.go
 model_maven_path_index_status_response.go
+model_maven_repository_copy.go
 model_maven_repository_flat_package_response.go
 model_maven_repository_metrics_response.go
 model_maven_repository_package_response.go

@@ -1,6 +1,6 @@
 # \DistributionsRpmAPI
 
-All URIs are relative to *http://localhost:8080*
+All URIs are relative to *http://127.0.0.1:24882*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------

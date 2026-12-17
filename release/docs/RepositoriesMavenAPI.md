@@ -1,6 +1,6 @@
 # \RepositoriesMavenAPI
 
-All URIs are relative to *http://localhost:8080*
+All URIs are relative to *http://127.0.0.1:24882*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
@@ -9,6 +9,7 @@ Method | HTTP request | Description
 [**RepositoriesMavenMavenCompactPathIndex**](RepositoriesMavenAPI.md#RepositoriesMavenMavenCompactPathIndex) | **Post** /{maven_maven_repository_href}compact_path_index/ | 
 [**RepositoriesMavenMavenConvertToUnversioned**](RepositoriesMavenAPI.md#RepositoriesMavenMavenConvertToUnversioned) | **Post** /{maven_maven_repository_href}convert_to_unversioned/ | Convert to unversioned
 [**RepositoriesMavenMavenConvertToVersioned**](RepositoriesMavenAPI.md#RepositoriesMavenMavenConvertToVersioned) | **Post** /{maven_maven_repository_href}convert_to_versioned/ | Convert to versioned
+[**RepositoriesMavenMavenCopy**](RepositoriesMavenAPI.md#RepositoriesMavenMavenCopy) | **Post** /{maven_maven_repository_href}copy/ | Copy from a base version
 [**RepositoriesMavenMavenCreate**](RepositoriesMavenAPI.md#RepositoriesMavenMavenCreate) | **Post** /api/pulp/{pulp_domain}/api/v3/repositories/maven/maven/ | Create a maven repository
 [**RepositoriesMavenMavenDelete**](RepositoriesMavenAPI.md#RepositoriesMavenMavenDelete) | **Delete** /{maven_maven_repository_href} | Delete a maven repository
 [**RepositoriesMavenMavenList**](RepositoriesMavenAPI.md#RepositoriesMavenMavenList) | **Get** /api/pulp/{pulp_domain}/api/v3/repositories/maven/maven/ | List maven repositorys
@@ -388,6 +389,80 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## RepositoriesMavenMavenCopy
+
+> AsyncOperationResponse RepositoriesMavenMavenCopy(ctx, mavenMavenRepositoryHref).MavenRepositoryCopy(mavenRepositoryCopy).XTaskDiagnostics(xTaskDiagnostics).Execute()
+
+Copy from a base version
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/content-services/zest/release/v2026"
+)
+
+func main() {
+	mavenMavenRepositoryHref := "mavenMavenRepositoryHref_example" // string | 
+	mavenRepositoryCopy := *openapiclient.NewMavenRepositoryCopy("BaseVersion_example") // MavenRepositoryCopy | 
+	xTaskDiagnostics := []string{"Inner_example"} // []string | List of profilers to use on tasks. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.RepositoriesMavenAPI.RepositoriesMavenMavenCopy(context.Background(), mavenMavenRepositoryHref).MavenRepositoryCopy(mavenRepositoryCopy).XTaskDiagnostics(xTaskDiagnostics).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `RepositoriesMavenAPI.RepositoriesMavenMavenCopy``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `RepositoriesMavenMavenCopy`: AsyncOperationResponse
+	fmt.Fprintf(os.Stdout, "Response from `RepositoriesMavenAPI.RepositoriesMavenMavenCopy`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**mavenMavenRepositoryHref** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiRepositoriesMavenMavenCopyRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **mavenRepositoryCopy** | [**MavenRepositoryCopy**](MavenRepositoryCopy.md) |  | 
+ **xTaskDiagnostics** | **[]string** | List of profilers to use on tasks. | 
+
+### Return type
+
+[**AsyncOperationResponse**](AsyncOperationResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth), [cookieAuth](../README.md#cookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json, application/x-www-form-urlencoded, multipart/form-data
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
