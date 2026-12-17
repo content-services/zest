@@ -15,9 +15,9 @@ info:
   x-pulp-app-versions:
     core: 3.126.0
     container: 2.29.0
-    maven: 0.39.0
+    maven: 0.41.0
+    npm: 0.13.0
     hugging_face: 0.3.2
-    npm: 0.11.0
     python: 3.38.0
     certguard: 3.126.0
     file: 3.126.0
@@ -2347,8 +2347,8 @@ paths:
           - container.manifest* `container.tag` - container.tag* `container.signature`
           - container.signature* `maven.artifact` - maven.artifact* `maven.metadata`
           - maven.metadata* `maven.package` - maven.package* `maven.index-page` -
-          maven.index-page* `hugging_face.hugging-face` - hugging_face.hugging-face*
-          `npm.package` - npm.package* `python.python` - python.python* `python.provenance`
+          maven.index-page* `npm.package` - npm.package* `hugging_face.hugging-face`
+          - hugging_face.hugging-face* `python.python` - python.python* `python.provenance`
           - python.provenance* `python.python_yank` - python.python_yank* `file.file`
           - file.file* `rpm.advisory` - rpm.advisory* `rpm.packagegroup` - rpm.packagegroup*
           `rpm.packagecategory` - rpm.packagecategory* `rpm.packageenvironment` -
@@ -2403,8 +2403,8 @@ paths:
           `container.manifest` - container.manifest* `container.tag` - container.tag*
           `container.signature` - container.signature* `maven.artifact` - maven.artifact*
           `maven.metadata` - maven.metadata* `maven.package` - maven.package* `maven.index-page`
-          - maven.index-page* `hugging_face.hugging-face` - hugging_face.hugging-face*
-          `npm.package` - npm.package* `python.python` - python.python* `python.provenance`
+          - maven.index-page* `npm.package` - npm.package* `hugging_face.hugging-face`
+          - hugging_face.hugging-face* `python.python` - python.python* `python.provenance`
           - python.provenance* `python.python_yank` - python.python_yank* `file.file`
           - file.file* `rpm.advisory` - rpm.advisory* `rpm.packagegroup` - rpm.packagegroup*
           `rpm.packagecategory` - rpm.packagecategory* `rpm.packageenvironment` -
@@ -10478,6 +10478,14 @@ paths:
       - explode: true
         in: query
         name: repository_version_removed
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter results where version matches value
+        explode: true
+        in: query
+        name: version
         required: false
         schema:
           type: string
@@ -23657,9 +23665,9 @@ paths:
         style: form
       - description: Pulp type* `core.artifact` - core.artifact* `core.openpgp` -
           core.openpgp* `container.pull-through` - container.pull-through* `container.container`
-          - container.container* `maven.maven` - maven.maven* `hugging_face.hugging-face`
-          - hugging_face.hugging-face* `npm.npm` - npm.npm* `python.python` - python.python*
-          `file.file` - file.file* `rpm.rpm` - rpm.rpm
+          - container.container* `maven.maven` - maven.maven* `npm.npm` - npm.npm*
+          `hugging_face.hugging-face` - hugging_face.hugging-face* `python.python`
+          - python.python* `file.file` - file.file* `rpm.rpm` - rpm.rpm
         explode: true
         in: query
         name: pulp_type
@@ -23681,9 +23689,8 @@ paths:
       - description: Multiple values may be separated by commas.* `core.artifact`
           - core.artifact* `core.openpgp` - core.openpgp* `container.pull-through`
           - container.pull-through* `container.container` - container.container* `maven.maven`
-          - maven.maven* `hugging_face.hugging-face` - hugging_face.hugging-face*
-          `npm.npm` - npm.npm* `python.python` - python.python* `file.file` - file.file*
-          `rpm.rpm` - rpm.rpm
+          - maven.maven* `npm.npm` - npm.npm* `hugging_face.hugging-face` - hugging_face.hugging-face*
+          `python.python` - python.python* `file.file` - file.file* `rpm.rpm` - rpm.rpm
         explode: false
         in: query
         name: pulp_type__in
@@ -39294,10 +39301,10 @@ paths:
           type: array
         style: form
       - description: Pulp type* `container.container` - container.container* `container.pull-through`
-          - container.pull-through* `maven.maven` - maven.maven* `hugging_face.hugging-face`
-          - hugging_face.hugging-face* `npm.npm` - npm.npm* `python.python` - python.python*
-          `file.file` - file.file* `file.git` - file.git* `rpm.rpm` - rpm.rpm* `rpm.uln`
-          - rpm.uln
+          - container.pull-through* `maven.maven` - maven.maven* `npm.npm` - npm.npm*
+          `hugging_face.hugging-face` - hugging_face.hugging-face* `python.python`
+          - python.python* `file.file` - file.file* `file.git` - file.git* `rpm.rpm`
+          - rpm.rpm* `rpm.uln` - rpm.uln
         explode: true
         in: query
         name: pulp_type
@@ -39318,9 +39325,9 @@ paths:
         style: form
       - description: Multiple values may be separated by commas.* `container.container`
           - container.container* `container.pull-through` - container.pull-through*
-          `maven.maven` - maven.maven* `hugging_face.hugging-face` - hugging_face.hugging-face*
-          `npm.npm` - npm.npm* `python.python` - python.python* `file.file` - file.file*
-          `file.git` - file.git* `rpm.rpm` - rpm.rpm* `rpm.uln` - rpm.uln
+          `maven.maven` - maven.maven* `npm.npm` - npm.npm* `hugging_face.hugging-face`
+          - hugging_face.hugging-face* `python.python` - python.python* `file.file`
+          - file.file* `file.git` - file.git* `rpm.rpm` - rpm.rpm* `rpm.uln` - rpm.uln
         explode: false
         in: query
         name: pulp_type__in
@@ -48384,9 +48391,9 @@ paths:
         style: form
       - description: Pulp type* `core.openpgp` - core.openpgp* `container.container`
           - container.container* `container.container-push` - container.container-push*
-          `maven.maven` - maven.maven* `hugging_face.hugging-face` - hugging_face.hugging-face*
-          `npm.npm` - npm.npm* `python.python` - python.python* `file.file` - file.file*
-          `rpm.rpm` - rpm.rpm
+          `maven.maven` - maven.maven* `npm.npm` - npm.npm* `hugging_face.hugging-face`
+          - hugging_face.hugging-face* `python.python` - python.python* `file.file`
+          - file.file* `rpm.rpm` - rpm.rpm
         explode: true
         in: query
         name: pulp_type
@@ -48406,9 +48413,9 @@ paths:
         style: form
       - description: Multiple values may be separated by commas.* `core.openpgp` -
           core.openpgp* `container.container` - container.container* `container.container-push`
-          - container.container-push* `maven.maven` - maven.maven* `hugging_face.hugging-face`
-          - hugging_face.hugging-face* `npm.npm` - npm.npm* `python.python` - python.python*
-          `file.file` - file.file* `rpm.rpm` - rpm.rpm
+          - container.container-push* `maven.maven` - maven.maven* `npm.npm` - npm.npm*
+          `hugging_face.hugging-face` - hugging_face.hugging-face* `python.python`
+          - python.python* `file.file` - file.file* `rpm.rpm` - rpm.rpm
         explode: false
         in: query
         name: pulp_type__in
@@ -56366,6 +56373,60 @@ paths:
       - basicAuth: []
       - cookieAuth: []
       summary: Convert to versioned
+      tags:
+      - "Repositories: Maven"
+  '{maven_maven_repository_href}copy/':
+    post:
+      description: "Create a new repository version whose content is a verbatim copy\
+        \ of the given base_version, with no net add/remove. The base version's already-generated\
+        \ maven-metadata.xml, HTML index pages and package units are carried over\
+        \ and reused instead of being regenerated, so the copy's metadata is byte-identical\
+        \ to the source (including its lastUpdated). The Bloom filter and path index\
+        \ are built for the new repository/version. Use this to clone a repository\
+        \ (or one of its versions) cheaply; to copy and also add or remove content,\
+        \ use the modify endpoint with base_version."
+      operationId: repositories_maven_maven_copy
+      parameters:
+      - description: List of profilers to use on tasks.
+        explode: false
+        in: header
+        name: X-Task-Diagnostics
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: simple
+      - explode: false
+        in: path
+        name: maven_maven_repository_href
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MavenRepositoryCopy"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/MavenRepositoryCopy"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/MavenRepositoryCopy"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AsyncOperationResponse"
+          description: ""
+      security:
+      - basicAuth: []
+      - cookieAuth: []
+      summary: Copy from a base version
       tags:
       - "Repositories: Maven"
   '{maven_maven_repository_href}list_roles/':
@@ -75158,6 +75219,20 @@ components:
       - manifest_digest
       - ready
       type: object
+    MavenRepositoryCopy:
+      description: Serializer for the repository ``copy`` action.
+      example:
+        base_version: https://openapi-generator.tech
+      properties:
+        base_version:
+          description: "A repository version whose content will be copied verbatim\
+            \ into a new version of this repository. Its maven-metadata.xml, HTML\
+            \ index pages and package units are reused instead of being regenerated."
+          format: uri
+          type: string
+      required:
+      - base_version
+      type: object
     MavenRepositoryFlatPackageResponse:
       description: One MavenPackage in a repository version. ``version`` is stored
         unchanged.
@@ -79954,38 +80029,38 @@ components:
         previous: http://api.example.org/accounts/?offset=200&limit=100
         results:
         - pulp_href: https://openapi-generator.tech
+          name: name
+          content_guard: https://openapi-generator.tech
+          pulp_created: 2000-01-23T04:56:07.000+00:00
+          no_content_change_since: no_content_change_since
           pulp_labels:
             key: pulp_labels
+          repository: https://openapi-generator.tech
+          hidden: false
           repository_version: https://openapi-generator.tech
           base_path: base_path
-          pulp_created: 2000-01-23T04:56:07.000+00:00
-          prn: prn
-          no_content_change_since: no_content_change_since
-          content_guard: https://openapi-generator.tech
-          hidden: false
-          name: name
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          prn: prn
           content_guard_prn: content_guard_prn
-          repository: https://openapi-generator.tech
           registry_path: registry_path
           remote: https://openapi-generator.tech
           namespace: https://openapi-generator.tech
           private: true
           description: description
         - pulp_href: https://openapi-generator.tech
+          name: name
+          content_guard: https://openapi-generator.tech
+          pulp_created: 2000-01-23T04:56:07.000+00:00
+          no_content_change_since: no_content_change_since
           pulp_labels:
             key: pulp_labels
+          repository: https://openapi-generator.tech
+          hidden: false
           repository_version: https://openapi-generator.tech
           base_path: base_path
-          pulp_created: 2000-01-23T04:56:07.000+00:00
-          prn: prn
-          no_content_change_since: no_content_change_since
-          content_guard: https://openapi-generator.tech
-          hidden: false
-          name: name
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          prn: prn
           content_guard_prn: content_guard_prn
-          repository: https://openapi-generator.tech
           registry_path: registry_path
           remote: https://openapi-generator.tech
           namespace: https://openapi-generator.tech
@@ -80062,19 +80137,19 @@ components:
         previous: http://api.example.org/accounts/?offset=200&limit=100
         results:
         - pulp_href: https://openapi-generator.tech
+          name: name
+          content_guard: https://openapi-generator.tech
+          pulp_created: 2000-01-23T04:56:07.000+00:00
+          no_content_change_since: no_content_change_since
           pulp_labels:
             key: pulp_labels
+          repository: https://openapi-generator.tech
+          hidden: false
           repository_version: https://openapi-generator.tech
           base_path: base_path
-          pulp_created: 2000-01-23T04:56:07.000+00:00
-          prn: prn
-          no_content_change_since: no_content_change_since
-          content_guard: https://openapi-generator.tech
-          hidden: false
-          name: name
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          prn: prn
           content_guard_prn: content_guard_prn
-          repository: https://openapi-generator.tech
           remote: https://openapi-generator.tech
           distributions:
           - https://openapi-generator.tech
@@ -80083,19 +80158,19 @@ components:
           private: true
           description: description
         - pulp_href: https://openapi-generator.tech
+          name: name
+          content_guard: https://openapi-generator.tech
+          pulp_created: 2000-01-23T04:56:07.000+00:00
+          no_content_change_since: no_content_change_since
           pulp_labels:
             key: pulp_labels
+          repository: https://openapi-generator.tech
+          hidden: false
           repository_version: https://openapi-generator.tech
           base_path: base_path
-          pulp_created: 2000-01-23T04:56:07.000+00:00
-          prn: prn
-          no_content_change_since: no_content_change_since
-          content_guard: https://openapi-generator.tech
-          hidden: false
-          name: name
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          prn: prn
           content_guard_prn: content_guard_prn
-          repository: https://openapi-generator.tech
           remote: https://openapi-generator.tech
           distributions:
           - https://openapi-generator.tech
@@ -80227,31 +80302,31 @@ components:
         next: http://api.example.org/accounts/?offset=400&limit=100
         previous: http://api.example.org/accounts/?offset=200&limit=100
         results:
-        - pulp_href: https://openapi-generator.tech
-          retain_repo_versions: 1
-          latest_version_href: https://openapi-generator.tech
+        - latest_version_href: https://openapi-generator.tech
+          pulp_href: https://openapi-generator.tech
+          versions_href: https://openapi-generator.tech
+          name: name
+          description: description
+          pulp_created: 2000-01-23T04:56:07.000+00:00
           pulp_labels:
             key: pulp_labels
-          pulp_created: 2000-01-23T04:56:07.000+00:00
-          prn: prn
-          versions_href: https://openapi-generator.tech
+          retain_repo_versions: 1
           retain_checkpoints: 1
-          description: description
-          name: name
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          prn: prn
           manifest_signing_service: https://openapi-generator.tech
-        - pulp_href: https://openapi-generator.tech
-          retain_repo_versions: 1
-          latest_version_href: https://openapi-generator.tech
+        - latest_version_href: https://openapi-generator.tech
+          pulp_href: https://openapi-generator.tech
+          versions_href: https://openapi-generator.tech
+          name: name
+          description: description
+          pulp_created: 2000-01-23T04:56:07.000+00:00
           pulp_labels:
             key: pulp_labels
-          pulp_created: 2000-01-23T04:56:07.000+00:00
-          prn: prn
-          versions_href: https://openapi-generator.tech
+          retain_repo_versions: 1
           retain_checkpoints: 1
-          description: description
-          name: name
           pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+          prn: prn
           manifest_signing_service: https://openapi-generator.tech
       properties:
         count:
@@ -84933,11 +85008,29 @@ components:
     Patchedcontainer.ContainerDistribution:
       description: A serializer for ContainerDistribution.
       properties:
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
+          minLength: 1
+          type: string
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
         pulp_labels:
           additionalProperties:
             nullable: true
             type: string
           type: object
+        repository:
+          description: The latest RepositoryVersion for this Repository will be served.
+          format: uri
+          nullable: true
+          type: string
+        hidden:
+          default: false
+          description: Whether this distribution should be shown in the content app.
+          type: boolean
         repository_version:
           description: RepositoryVersion to be served
           format: uri
@@ -84948,24 +85041,6 @@ components:
             paths that                     overlap with other distribution base paths
             (e.g. "foo" and "foo/bar")
           minLength: 1
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
-        hidden:
-          default: false
-          description: Whether this distribution should be shown in the content app.
-          type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          minLength: 1
-          type: string
-        repository:
-          description: The latest RepositoryVersion for this Repository will be served.
-          format: uri
-          nullable: true
           type: string
         private:
           description: Restrict pull access to explicitly authorized users. Defaults
@@ -84981,11 +85056,29 @@ components:
       description: A serializer for a specialized pull-through distribution referencing
         sub-distributions.
       properties:
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
+          minLength: 1
+          type: string
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
         pulp_labels:
           additionalProperties:
             nullable: true
             type: string
           type: object
+        repository:
+          description: The latest RepositoryVersion for this Repository will be served.
+          format: uri
+          nullable: true
+          type: string
+        hidden:
+          default: false
+          description: Whether this distribution should be shown in the content app.
+          type: boolean
         repository_version:
           description: RepositoryVersion to be served
           format: uri
@@ -84996,24 +85089,6 @@ components:
             paths that                     overlap with other distribution base paths
             (e.g. "foo" and "foo/bar")
           minLength: 1
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
-        hidden:
-          default: false
-          description: Whether this distribution should be shown in the content app.
-          type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          minLength: 1
-          type: string
-        repository:
-          description: The latest RepositoryVersion for this Repository will be served.
-          format: uri
-          nullable: true
           type: string
         remote:
           description: Remote that can be used to fetch content when using pull-through
@@ -85186,6 +85261,20 @@ components:
     Patchedcontainer.ContainerPushRepository:
       description: Serializer for Container Push Repositories.
       properties:
+        name:
+          description: A unique name for this repository.
+          minLength: 1
+          type: string
+        description:
+          description: An optional description.
+          minLength: 1
+          nullable: true
+          type: string
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
         retain_repo_versions:
           description: Retain X versions of the repository. Default is null which
             retains all versions.
@@ -85193,11 +85282,6 @@ components:
           minimum: 1
           nullable: true
           type: integer
-        pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
         retain_checkpoints:
           description: Retain X checkpoint publications for the repository. Default
             is null which retains all checkpoints.
@@ -85205,15 +85289,6 @@ components:
           minimum: 1
           nullable: true
           type: integer
-        description:
-          description: An optional description.
-          minLength: 1
-          nullable: true
-          type: string
-        name:
-          description: A unique name for this repository.
-          minLength: 1
-          type: string
         manifest_signing_service:
           description: A reference to an associated signing service.
           format: uri
@@ -90790,11 +90865,29 @@ components:
     container.ContainerDistribution:
       description: A serializer for ContainerDistribution.
       properties:
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
+          minLength: 1
+          type: string
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
         pulp_labels:
           additionalProperties:
             nullable: true
             type: string
           type: object
+        repository:
+          description: The latest RepositoryVersion for this Repository will be served.
+          format: uri
+          nullable: true
+          type: string
+        hidden:
+          default: false
+          description: Whether this distribution should be shown in the content app.
+          type: boolean
         repository_version:
           description: RepositoryVersion to be served
           format: uri
@@ -90805,24 +90898,6 @@ components:
             paths that                     overlap with other distribution base paths
             (e.g. "foo" and "foo/bar")
           minLength: 1
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
-        hidden:
-          default: false
-          description: Whether this distribution should be shown in the content app.
-          type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          minLength: 1
-          type: string
-        repository:
-          description: The latest RepositoryVersion for this Repository will be served.
-          format: uri
-          nullable: true
           type: string
         private:
           description: Restrict pull access to explicitly authorized users. Defaults
@@ -90841,19 +90916,19 @@ components:
       description: A serializer for ContainerDistribution.
       example:
         pulp_href: https://openapi-generator.tech
+        name: name
+        content_guard: https://openapi-generator.tech
+        pulp_created: 2000-01-23T04:56:07.000+00:00
+        no_content_change_since: no_content_change_since
         pulp_labels:
           key: pulp_labels
+        repository: https://openapi-generator.tech
+        hidden: false
         repository_version: https://openapi-generator.tech
         base_path: base_path
-        pulp_created: 2000-01-23T04:56:07.000+00:00
-        prn: prn
-        no_content_change_since: no_content_change_since
-        content_guard: https://openapi-generator.tech
-        hidden: false
-        name: name
         pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+        prn: prn
         content_guard_prn: content_guard_prn
-        repository: https://openapi-generator.tech
         registry_path: registry_path
         remote: https://openapi-generator.tech
         namespace: https://openapi-generator.tech
@@ -90864,11 +90939,39 @@ components:
           format: uri
           readOnly: true
           type: string
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
+          type: string
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
+        pulp_created:
+          description: Timestamp of creation.
+          format: date-time
+          readOnly: true
+          type: string
+        no_content_change_since:
+          description: "Timestamp since when the distributed content served by this\
+            \ distribution has not changed. If equals to `null`, no guarantee is provided\
+            \ about content changes."
+          readOnly: true
+          type: string
         pulp_labels:
           additionalProperties:
             nullable: true
             type: string
           type: object
+        repository:
+          description: The latest RepositoryVersion for this Repository will be served.
+          format: uri
+          nullable: true
+          type: string
+        hidden:
+          default: false
+          description: Whether this distribution should be shown in the content app.
+          type: boolean
         repository_version:
           description: RepositoryVersion to be served
           format: uri
@@ -90879,33 +90982,6 @@ components:
             paths that                     overlap with other distribution base paths
             (e.g. "foo" and "foo/bar")
           type: string
-        pulp_created:
-          description: Timestamp of creation.
-          format: date-time
-          readOnly: true
-          type: string
-        prn:
-          description: The Pulp Resource Name (PRN).
-          readOnly: true
-          type: string
-        no_content_change_since:
-          description: "Timestamp since when the distributed content served by this\
-            \ distribution has not changed. If equals to `null`, no guarantee is provided\
-            \ about content changes."
-          readOnly: true
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
-        hidden:
-          default: false
-          description: Whether this distribution should be shown in the content app.
-          type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          type: string
         pulp_last_updated:
           description: "Timestamp of the last time this resource was updated. Note:\
             \ for immutable resources - like content, repository versions, and publication\
@@ -90913,15 +90989,14 @@ components:
           format: date-time
           readOnly: true
           type: string
+        prn:
+          description: The Pulp Resource Name (PRN).
+          readOnly: true
+          type: string
         content_guard_prn:
           description: The Pulp Resource Name (PRN) of the associated optional content
             guard.
           readOnly: true
-          type: string
-        repository:
-          description: The latest RepositoryVersion for this Repository will be served.
-          format: uri
-          nullable: true
           type: string
         registry_path:
           description: The Registry hostname/name/ to use with docker pull command
@@ -91010,11 +91085,29 @@ components:
       description: A serializer for a specialized pull-through distribution referencing
         sub-distributions.
       properties:
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
+          minLength: 1
+          type: string
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
         pulp_labels:
           additionalProperties:
             nullable: true
             type: string
           type: object
+        repository:
+          description: The latest RepositoryVersion for this Repository will be served.
+          format: uri
+          nullable: true
+          type: string
+        hidden:
+          default: false
+          description: Whether this distribution should be shown in the content app.
+          type: boolean
         repository_version:
           description: RepositoryVersion to be served
           format: uri
@@ -91025,24 +91118,6 @@ components:
             paths that                     overlap with other distribution base paths
             (e.g. "foo" and "foo/bar")
           minLength: 1
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
-        hidden:
-          default: false
-          description: Whether this distribution should be shown in the content app.
-          type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          minLength: 1
-          type: string
-        repository:
-          description: The latest RepositoryVersion for this Repository will be served.
-          format: uri
-          nullable: true
           type: string
         remote:
           description: Remote that can be used to fetch content when using pull-through
@@ -91074,19 +91149,19 @@ components:
         sub-distributions.
       example:
         pulp_href: https://openapi-generator.tech
+        name: name
+        content_guard: https://openapi-generator.tech
+        pulp_created: 2000-01-23T04:56:07.000+00:00
+        no_content_change_since: no_content_change_since
         pulp_labels:
           key: pulp_labels
+        repository: https://openapi-generator.tech
+        hidden: false
         repository_version: https://openapi-generator.tech
         base_path: base_path
-        pulp_created: 2000-01-23T04:56:07.000+00:00
-        prn: prn
-        no_content_change_since: no_content_change_since
-        content_guard: https://openapi-generator.tech
-        hidden: false
-        name: name
         pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+        prn: prn
         content_guard_prn: content_guard_prn
-        repository: https://openapi-generator.tech
         remote: https://openapi-generator.tech
         distributions:
         - https://openapi-generator.tech
@@ -91099,11 +91174,39 @@ components:
           format: uri
           readOnly: true
           type: string
+        name:
+          description: "A unique name. Ex, `rawhide` and `stable`."
+          type: string
+        content_guard:
+          description: "An optional content-guard. If none is specified, a default\
+            \ one will be used."
+          format: uri
+          type: string
+        pulp_created:
+          description: Timestamp of creation.
+          format: date-time
+          readOnly: true
+          type: string
+        no_content_change_since:
+          description: "Timestamp since when the distributed content served by this\
+            \ distribution has not changed. If equals to `null`, no guarantee is provided\
+            \ about content changes."
+          readOnly: true
+          type: string
         pulp_labels:
           additionalProperties:
             nullable: true
             type: string
           type: object
+        repository:
+          description: The latest RepositoryVersion for this Repository will be served.
+          format: uri
+          nullable: true
+          type: string
+        hidden:
+          default: false
+          description: Whether this distribution should be shown in the content app.
+          type: boolean
         repository_version:
           description: RepositoryVersion to be served
           format: uri
@@ -91114,33 +91217,6 @@ components:
             paths that                     overlap with other distribution base paths
             (e.g. "foo" and "foo/bar")
           type: string
-        pulp_created:
-          description: Timestamp of creation.
-          format: date-time
-          readOnly: true
-          type: string
-        prn:
-          description: The Pulp Resource Name (PRN).
-          readOnly: true
-          type: string
-        no_content_change_since:
-          description: "Timestamp since when the distributed content served by this\
-            \ distribution has not changed. If equals to `null`, no guarantee is provided\
-            \ about content changes."
-          readOnly: true
-          type: string
-        content_guard:
-          description: "An optional content-guard. If none is specified, a default\
-            \ one will be used."
-          format: uri
-          type: string
-        hidden:
-          default: false
-          description: Whether this distribution should be shown in the content app.
-          type: boolean
-        name:
-          description: "A unique name. Ex, `rawhide` and `stable`."
-          type: string
         pulp_last_updated:
           description: "Timestamp of the last time this resource was updated. Note:\
             \ for immutable resources - like content, repository versions, and publication\
@@ -91148,15 +91224,14 @@ components:
           format: date-time
           readOnly: true
           type: string
+        prn:
+          description: The Pulp Resource Name (PRN).
+          readOnly: true
+          type: string
         content_guard_prn:
           description: The Pulp Resource Name (PRN) of the associated optional content
             guard.
           readOnly: true
-          type: string
-        repository:
-          description: The latest RepositoryVersion for this Repository will be served.
-          format: uri
-          nullable: true
           type: string
         remote:
           description: Remote that can be used to fetch content when using pull-through
@@ -91510,6 +91585,20 @@ components:
     container.ContainerPushRepository:
       description: Serializer for Container Push Repositories.
       properties:
+        name:
+          description: A unique name for this repository.
+          minLength: 1
+          type: string
+        description:
+          description: An optional description.
+          minLength: 1
+          nullable: true
+          type: string
+        pulp_labels:
+          additionalProperties:
+            nullable: true
+            type: string
+          type: object
         retain_repo_versions:
           description: Retain X versions of the repository. Default is null which
             retains all versions.
@@ -91517,11 +91606,6 @@ components:
           minimum: 1
           nullable: true
           type: integer
-        pulp_labels:
-          additionalProperties:
-            nullable: true
-            type: string
-          type: object
         retain_checkpoints:
           description: Retain X checkpoint publications for the repository. Default
             is null which retains all checkpoints.
@@ -91529,15 +91613,6 @@ components:
           minimum: 1
           nullable: true
           type: integer
-        description:
-          description: An optional description.
-          minLength: 1
-          nullable: true
-          type: string
-        name:
-          description: A unique name for this repository.
-          minLength: 1
-          type: string
         manifest_signing_service:
           description: A reference to an associated signing service.
           format: uri
@@ -91549,33 +91624,42 @@ components:
     container.ContainerPushRepositoryResponse:
       description: Serializer for Container Push Repositories.
       example:
-        pulp_href: https://openapi-generator.tech
-        retain_repo_versions: 1
         latest_version_href: https://openapi-generator.tech
+        pulp_href: https://openapi-generator.tech
+        versions_href: https://openapi-generator.tech
+        name: name
+        description: description
+        pulp_created: 2000-01-23T04:56:07.000+00:00
         pulp_labels:
           key: pulp_labels
-        pulp_created: 2000-01-23T04:56:07.000+00:00
-        prn: prn
-        versions_href: https://openapi-generator.tech
+        retain_repo_versions: 1
         retain_checkpoints: 1
-        description: description
-        name: name
         pulp_last_updated: 2000-01-23T04:56:07.000+00:00
+        prn: prn
         manifest_signing_service: https://openapi-generator.tech
       properties:
+        latest_version_href:
+          format: uri
+          readOnly: true
+          type: string
         pulp_href:
           format: uri
           readOnly: true
           type: string
-        retain_repo_versions:
-          description: Retain X versions of the repository. Default is null which
-            retains all versions.
-          format: int64
-          minimum: 1
-          nullable: true
-          type: integer
-        latest_version_href:
+        versions_href:
           format: uri
+          readOnly: true
+          type: string
+        name:
+          description: A unique name for this repository.
+          type: string
+        description:
+          description: An optional description.
+          nullable: true
+          type: string
+        pulp_created:
+          description: Timestamp of creation.
+          format: date-time
           readOnly: true
           type: string
         pulp_labels:
@@ -91583,19 +91667,13 @@ components:
             nullable: true
             type: string
           type: object
-        pulp_created:
-          description: Timestamp of creation.
-          format: date-time
-          readOnly: true
-          type: string
-        prn:
-          description: The Pulp Resource Name (PRN).
-          readOnly: true
-          type: string
-        versions_href:
-          format: uri
-          readOnly: true
-          type: string
+        retain_repo_versions:
+          description: Retain X versions of the repository. Default is null which
+            retains all versions.
+          format: int64
+          minimum: 1
+          nullable: true
+          type: integer
         retain_checkpoints:
           description: Retain X checkpoint publications for the repository. Default
             is null which retains all checkpoints.
@@ -91603,18 +91681,15 @@ components:
           minimum: 1
           nullable: true
           type: integer
-        description:
-          description: An optional description.
-          nullable: true
-          type: string
-        name:
-          description: A unique name for this repository.
-          type: string
         pulp_last_updated:
           description: "Timestamp of the last time this resource was updated. Note:\
             \ for immutable resources - like content, repository versions, and publication\
             \ - pulp_created and pulp_last_updated dates will be the same."
           format: date-time
+          readOnly: true
+          type: string
+        prn:
+          description: The Pulp Resource Name (PRN).
           readOnly: true
           type: string
         manifest_signing_service:
