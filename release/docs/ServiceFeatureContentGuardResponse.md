@@ -11,14 +11,14 @@ Name | Type | Description | Notes
 **Name** | **string** | The unique name. | 
 **Description** | Pointer to **NullableString** | An optional description. | [optional] 
 **HeaderName** | **string** |  | 
-**JqFilter** | Pointer to **NullableString** |  | [optional] 
+**JqFilter** | **string** | A dotted path, constant string literal or restricted-grammar filter used to extract the account id from the Base64 decoded JSON header. | 
 **Features** | **[]string** | The list of features required to access the content. | 
 
 ## Methods
 
 ### NewServiceFeatureContentGuardResponse
 
-`func NewServiceFeatureContentGuardResponse(name string, headerName string, features []string, ) *ServiceFeatureContentGuardResponse`
+`func NewServiceFeatureContentGuardResponse(name string, headerName string, jqFilter string, features []string, ) *ServiceFeatureContentGuardResponse`
 
 NewServiceFeatureContentGuardResponse instantiates a new ServiceFeatureContentGuardResponse object
 This constructor will assign default values to properties that have it defined,
@@ -227,22 +227,7 @@ and a boolean to check if the value has been set.
 
 SetJqFilter sets JqFilter field to given value.
 
-### HasJqFilter
 
-`func (o *ServiceFeatureContentGuardResponse) HasJqFilter() bool`
-
-HasJqFilter returns a boolean if a field has been set.
-
-### SetJqFilterNil
-
-`func (o *ServiceFeatureContentGuardResponse) SetJqFilterNil(b bool)`
-
- SetJqFilterNil sets the value for JqFilter to be an explicit nil
-
-### UnsetJqFilter
-`func (o *ServiceFeatureContentGuardResponse) UnsetJqFilter()`
-
-UnsetJqFilter ensures that no value is present for JqFilter, not even an explicit nil
 ### GetFeatures
 
 `func (o *ServiceFeatureContentGuardResponse) GetFeatures() []string`
