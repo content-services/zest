@@ -113,7 +113,7 @@ import (
 
 func main() {
 	pulpDomain := "pulpDomain_example" // string | 
-	serviceFeatureContentGuard := *openapiclient.NewServiceFeatureContentGuard("Name_example", "HeaderName_example", []string{"Features_example"}) // ServiceFeatureContentGuard | 
+	serviceFeatureContentGuard := *openapiclient.NewServiceFeatureContentGuard("Name_example", "HeaderName_example", "JqFilter_example", []string{"Features_example"}) // ServiceFeatureContentGuard | 
 	xTaskDiagnostics := []string{"Inner_example"} // []string | List of profilers to use on tasks. (optional)
 
 	configuration := openapiclient.NewConfiguration()
@@ -741,7 +741,7 @@ import (
 
 func main() {
 	serviceFeatureContentGuardHref := "serviceFeatureContentGuardHref_example" // string | 
-	serviceFeatureContentGuard := *openapiclient.NewServiceFeatureContentGuard("Name_example", "HeaderName_example", []string{"Features_example"}) // ServiceFeatureContentGuard | 
+	serviceFeatureContentGuard := *openapiclient.NewServiceFeatureContentGuard("Name_example", "HeaderName_example", "JqFilter_example", []string{"Features_example"}) // ServiceFeatureContentGuard | 
 	xTaskDiagnostics := []string{"Inner_example"} // []string | List of profilers to use on tasks. (optional)
 
 	configuration := openapiclient.NewConfiguration()
