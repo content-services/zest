@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **Name** | Pointer to **string** | The unique name. | [optional] 
 **Description** | Pointer to **NullableString** | An optional description. | [optional] 
 **HeaderName** | Pointer to **string** |  | [optional] 
-**JqFilter** | Pointer to **NullableString** |  | [optional] 
+**JqFilter** | Pointer to **string** | A dotted path, constant string literal or restricted-grammar filter used to extract the account id from the Base64 decoded JSON header. | [optional] 
 **Features** | Pointer to **[]string** | The list of features required to access the content. | [optional] 
 
 ## Methods
@@ -139,16 +139,6 @@ SetJqFilter sets JqFilter field to given value.
 
 HasJqFilter returns a boolean if a field has been set.
 
-### SetJqFilterNil
-
-`func (o *PatchedserviceFeatureContentGuard) SetJqFilterNil(b bool)`
-
- SetJqFilterNil sets the value for JqFilter to be an explicit nil
-
-### UnsetJqFilter
-`func (o *PatchedserviceFeatureContentGuard) UnsetJqFilter()`
-
-UnsetJqFilter ensures that no value is present for JqFilter, not even an explicit nil
 ### GetFeatures
 
 `func (o *PatchedserviceFeatureContentGuard) GetFeatures() []string`

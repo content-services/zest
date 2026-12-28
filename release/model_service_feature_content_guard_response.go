@@ -34,7 +34,8 @@ type ServiceFeatureContentGuardResponse struct {
 	// An optional description.
 	Description NullableString `json:"description,omitempty"`
 	HeaderName string `json:"header_name"`
-	JqFilter NullableString `json:"jq_filter,omitempty"`
+	// A dotted path, constant string literal or restricted-grammar filter used to extract the account id from the Base64 decoded JSON header.
+	JqFilter string `json:"jq_filter"`
 	// The list of features required to access the content.
 	Features []string `json:"features"`
 	AdditionalProperties map[string]interface{}
@@ -46,10 +47,11 @@ type _ServiceFeatureContentGuardResponse ServiceFeatureContentGuardResponse
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewServiceFeatureContentGuardResponse(name string, headerName string, features []string) *ServiceFeatureContentGuardResponse {
+func NewServiceFeatureContentGuardResponse(name string, headerName string, jqFilter string, features []string) *ServiceFeatureContentGuardResponse {
 	this := ServiceFeatureContentGuardResponse{}
 	this.Name = name
 	this.HeaderName = headerName
+	this.JqFilter = jqFilter
 	this.Features = features
 	return &this
 }
@@ -280,46 +282,28 @@ func (o *ServiceFeatureContentGuardResponse) SetHeaderName(v string) {
 	o.HeaderName = v
 }
 
-// GetJqFilter returns the JqFilter field value if set, zero value otherwise (both if not set or set to explicit null).
+// GetJqFilter returns the JqFilter field value
 func (o *ServiceFeatureContentGuardResponse) GetJqFilter() string {
-	if o == nil || IsNil(o.JqFilter.Get()) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.JqFilter.Get()
+
+	return o.JqFilter
 }
 
-// GetJqFilterOk returns a tuple with the JqFilter field value if set, nil otherwise
+// GetJqFilterOk returns a tuple with the JqFilter field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ServiceFeatureContentGuardResponse) GetJqFilterOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.JqFilter.Get(), o.JqFilter.IsSet()
+	return &o.JqFilter, true
 }
 
-// HasJqFilter returns a boolean if a field has been set.
-func (o *ServiceFeatureContentGuardResponse) HasJqFilter() bool {
-	if o != nil && o.JqFilter.IsSet() {
-		return true
-	}
-
-	return false
-}
-
-// SetJqFilter gets a reference to the given NullableString and assigns it to the JqFilter field.
+// SetJqFilter sets field value
 func (o *ServiceFeatureContentGuardResponse) SetJqFilter(v string) {
-	o.JqFilter.Set(&v)
-}
-// SetJqFilterNil sets the value for JqFilter to be an explicit nil
-func (o *ServiceFeatureContentGuardResponse) SetJqFilterNil() {
-	o.JqFilter.Set(nil)
-}
-
-// UnsetJqFilter ensures that no value is present for JqFilter, not even an explicit nil
-func (o *ServiceFeatureContentGuardResponse) UnsetJqFilter() {
-	o.JqFilter.Unset()
+	o.JqFilter = v
 }
 
 // GetFeatures returns the Features field value
@@ -373,9 +357,7 @@ func (o ServiceFeatureContentGuardResponse) ToMap() (map[string]interface{}, err
 		toSerialize["description"] = o.Description.Get()
 	}
 	toSerialize["header_name"] = o.HeaderName
-	if o.JqFilter.IsSet() {
-		toSerialize["jq_filter"] = o.JqFilter.Get()
-	}
+	toSerialize["jq_filter"] = o.JqFilter
 	toSerialize["features"] = o.Features
 
 	for key, value := range o.AdditionalProperties {
@@ -392,6 +374,7 @@ func (o *ServiceFeatureContentGuardResponse) UnmarshalJSON(data []byte) (err err
 	requiredProperties := []string{
 		"name",
 		"header_name",
+		"jq_filter",
 		"features",
 	}
 
